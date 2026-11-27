@@ -7,8 +7,8 @@
   <title>Parolla Oyunu - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261115_5" />
-  <link rel="stylesheet" href="../assets/css/games.css?v=20261115_5" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261127_1" />
   <style>
     body {
       background: #F4F6FB;
@@ -243,7 +243,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261115_5"></script>
+<script src="../assets/js/app.js?v=20261127_1"></script>
 <script>
   let activity = null;
   let questions = [];
@@ -332,19 +332,42 @@
   function init() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
+    const code = params.get('code');
+    const isLoggedIn = AuthStore.isLoggedIn();
+
+    if ((!isLoggedIn && !id && !code) || (!isLoggedIn && id && ActivityStore.isSeedId(id)) || (!isLoggedIn && code && ActivityStore.isSeedCode(code))) {
+      document.querySelector('.parolla-wrapper').innerHTML = `
+        <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px;">
+          <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+          <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px;">Üyelere Özel Örnek Ders</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.55; margin-bottom:22px;">
+            Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar. Örnek dersleri incelemek ve uygulamak için lütfen giriş yapın veya ücretsiz üye olun.
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="login.html" class="btn btn-primary">🔐 Giriş Yap</a>
+            <a href="login.html?mode=register" class="btn btn-outline">✨ Ücretsiz Üye Ol</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const all = ActivityStore.getAll();
-    activity = (id ? ActivityStore.getById(id) : null) || (!id ? all.find(a => a.type === 'parolla') : null);
+    activity = (id ? ActivityStore.getById(id) : null) || (code ? ActivityStore.findByCode(code) : null) || (!id && isLoggedIn ? all.find(a => a.type === 'parolla') : null);
 
     if (!activity && id && typeof SupabaseService !== 'undefined' && SupabaseService.isPendingEtkinlikLoad()) {
       return;
     }
-    if (!activity && id) {
-      activity = all.find(a => a.type === 'parolla');
-    }
 
     if (!activity) {
-      alert('Parolla etkinliği bulunamadı!');
-      window.location = '../index.html';
+      document.querySelector('.parolla-wrapper').innerHTML = `
+        <div class="card text-center" style="max-width:480px; margin:48px auto; padding:36px 28px;">
+          <div style="font-size:3rem; margin-bottom:12px;">😕</div>
+          <h3>Parolla etkinliği bulunamadı</h3>
+          <p style="color:var(--text-muted); margin:8px 0 18px;">Lütfen geçerli bir sınıf kodu veya bağlantı kullanın.</p>
+          <a href="../index.html" class="btn btn-primary">Ana Sayfaya Dön</a>
+        </div>
+      `;
       return;
     }
 

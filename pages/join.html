@@ -7,8 +7,8 @@
   <title>Etkinliğe Katıl - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261115_5" />
-  <link rel="stylesheet" href="../assets/css/games.css?v=20261115_5" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261127_1" />
   <style>
     .join-wrapper {
       min-height: calc(100vh - 64px);
@@ -104,17 +104,14 @@
       🚀 Başla!
     </button>
 
-    <div style="margin-top: 32px; padding-top: 20px; border-top: 2px solid var(--border);">
-      <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-muted); margin-bottom: 12px;">
-        💡 Hızlı deneme için örnek Türkçe etkinlikleri:
-      </div>
-      <div id="demoList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    <div id="demoSection" style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
+      <div id="demoSectionContent"></div>
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261115_5"></script>
+<script src="../assets/js/app.js?v=20261127_1"></script>
 <script>
   function joinGame() {
     const code = document.getElementById('codeInput').value.trim().toUpperCase();
@@ -123,6 +120,13 @@
     if (code.length < 3) {
       errorEl.textContent = '❌ Lütfen geçerli bir sınıf kodu yazın.';
       errorEl.style.display = 'block';
+      return;
+    }
+
+    if (!AuthStore.isLoggedIn() && ActivityStore.isSeedCode(code)) {
+      errorEl.textContent = '🔒 Örnek derslerden yalnızca siteye üye olan kullanıcılar yararlanabilir. Lütfen giriş yapın.';
+      errorEl.style.display = 'block';
+      document.getElementById('codeInput').style.borderColor = 'var(--danger)';
       return;
     }
 
@@ -152,20 +156,46 @@
   }
 
   function renderDemos() {
+    const container = document.getElementById('demoSectionContent');
+    if (!container) return;
+
+    if (!AuthStore.isLoggedIn()) {
+      container.innerHTML = `
+        <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:16px; text-align:center;">
+          <div style="font-weight:800; font-size:0.9rem; color:var(--text); margin-bottom:4px;">🔒 Örnek Dersler Üyelere Özeldir</div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+            Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar.
+          </p>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <a href="login.html" class="btn btn-primary btn-sm">Giriş Yap</a>
+            <a href="login.html?mode=register" class="btn btn-outline btn-sm">Üye Ol</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const all = ActivityStore.getAll();
-    const container = document.getElementById('demoList');
     if (!all.length) return;
 
-    container.innerHTML = all.slice(0, 10).map(a => `
-      <button class="demo-item" onclick="document.getElementById('codeInput').value='${a.code}'; joinGame();">
-        <span style="font-size: 1.3rem;">${typeIcon(a.type)}</span>
-        <span style="font-size:0.75rem; background:#eff6ff; color:#1e40af; padding:2px 6px; border-radius:4px; font-weight:800; white-space:nowrap;">${a.grade ? a.grade + '. Sınıf' : 'Genel'}</span>
-        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.title}</span>
-        <span style="font-family:monospace; color:var(--primary); font-size:0.9rem; letter-spacing:1px; background:var(--primary-light); padding:2px 8px; border-radius:4px;">${a.code}</span>
-      </button>
-    `).join('');
+    container.innerHTML = `
+      <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-muted); margin-bottom: 10px;">
+        💡 Hızlı başlatmak için örnek dersleriniz:
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        ${all.slice(0, 6).map(a => `
+          <button class="demo-item" onclick="document.getElementById('codeInput').value='${a.code}'; joinGame();">
+            <span style="font-size: 1.2rem;">${typeIcon(a.type)}</span>
+            <span style="font-size:0.75rem; background:#eff6ff; color:#1e40af; padding:2px 6px; border-radius:4px; font-weight:800; white-space:nowrap;">${a.grade ? a.grade + '. Sınıf' : 'Genel'}</span>
+            <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.title}</span>
+            <span style="font-family:monospace; color:var(--primary); font-size:0.85rem; letter-spacing:1px; background:var(--primary-light); padding:2px 8px; border-radius:4px;">${a.code}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
   }
 
+  window.initPage = renderDemos;
   renderDemos();
 </script>
 </body>

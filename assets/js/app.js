@@ -688,9 +688,42 @@ const AuthStore = {
         }
       }
       if (href.endsWith('index.html')) {
-        link.textContent = loggedIn ? '📋 Öğretmen Paneli' : '🏠 Etkinlikler';
+        link.textContent = loggedIn ? '📋 Panelim' : '🏠 Ana Sayfa';
       }
     });
+
+    // Oynatıcı sayfalarında üye olmayan kullanıcılar örnek dersleri açmaya çalışırsa uyarı ekranı göster
+    if (!loggedIn) {
+      const pathLower = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+      if (pathLower.includes('play-')) {
+        const params = new URLSearchParams(window.location.search);
+        const rawId = params.get('id') || params.get('etkinlik');
+        const rawCode = params.get('code');
+        const blockedSeed = (rawId && typeof ActivityStore !== 'undefined' && ActivityStore.isSeedId(rawId))
+          || (rawCode && typeof ActivityStore !== 'undefined' && ActivityStore.isSeedCode(rawCode))
+          || (!rawId && !rawCode && pathLower.includes('play-parolla.html'));
+        if (blockedSeed) {
+          const container = document.querySelector('.quiz-wrapper, .blank-wrapper, .wheel-wrapper, .matching-wrapper, .flashcard-wrapper, .parolla-wrapper, #startScreen, #slideFrame');
+          if (container) {
+            container.classList.remove('hidden');
+            container.style.display = 'block';
+            container.innerHTML = `
+              <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px;">
+                <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+                <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px; color:var(--text);">Üyelere Özel Örnek Ders</h2>
+                <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.55; margin-bottom:22px;">
+                  Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar. Örnek dersleri incelemek ve uygulamak için lütfen giriş yapın veya ücretsiz üye olun.
+                </p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                  <a href="${loginHref}" class="btn btn-primary">🔐 Giriş Yap</a>
+                  <a href="${loginHref}?mode=register" class="btn btn-outline">✨ Ücretsiz Üye Ol</a>
+                </div>
+              </div>
+            `;
+          }
+        }
+      }
+    }
 
     // Etkinlik oynatıcılarındaki öğretmen düğmelerini misafirlere gizle
     if (!loggedIn) {
@@ -728,14 +761,14 @@ const AuthStore = {
         const accBtn = document.createElement('button');
         accBtn.type = 'button';
         accBtn.className = 'btn btn-outline btn-sm auth-ui-el';
-        accBtn.textContent = '⚙️ Hesap & Şifre';
+        accBtn.textContent = '⚙️ Hesabım';
         accBtn.onclick = () => AuthStore.openAccountModal();
 
         const logoutBtn = document.createElement('button');
         logoutBtn.type = 'button';
         logoutBtn.className = 'btn btn-outline btn-sm auth-ui-el';
         logoutBtn.style.cssText = 'color:var(--danger); border-color:var(--danger);';
-        logoutBtn.textContent = '🚪 Çıkış';
+        logoutBtn.textContent = 'Çıkış';
         logoutBtn.onclick = () => AuthStore.logout();
 
         actionsEl.appendChild(badge);
@@ -746,13 +779,13 @@ const AuthStore = {
         loginBtn.href = loginHref;
         loginBtn.className = 'btn btn-outline btn-sm auth-ui-el';
         loginBtn.style.cssText = 'border-color:var(--primary); color:var(--primary); font-weight:800;';
-        loginBtn.textContent = '🔐 Öğretmen Girişi';
+        loginBtn.textContent = 'Giriş Yap';
 
         const regBtn = document.createElement('a');
         regBtn.href = `${loginHref}?mode=register`;
         regBtn.className = 'btn btn-primary btn-sm auth-ui-el';
         regBtn.style.cssText = 'font-weight:800;';
-        regBtn.textContent = '✨ Kayıt Ol';
+        regBtn.textContent = 'Üye Ol';
 
         actionsEl.appendChild(loginBtn);
         actionsEl.appendChild(regBtn);
@@ -969,12 +1002,11 @@ const ActivityStore = {
 
   getAll() {
     const currentUser = (typeof AuthStore !== 'undefined' && AuthStore.getCurrentUser) ? AuthStore.getCurrentUser() : null;
-    const seeds = getSeedActivities().map(a => ({ ...a, isSeed: true }));
-
     if (!currentUser) {
-      return seeds;
+      return [];
     }
 
+    const seeds = getSeedActivities().map(a => ({ ...a, isSeed: true }));
     const uid = currentUser.id;
     const isAdminUser = !!(typeof AuthStore !== 'undefined' && AuthStore.isAdmin && AuthStore.isAdmin(currentUser));
     const overrides = DB.get(this._seedOverridesKey(uid)) || {};
@@ -995,6 +1027,7 @@ const ActivityStore = {
   getById(id) {
     if (!id) return null;
     const strId = String(id);
+    const isLoggedIn = !!(typeof AuthStore !== 'undefined' && AuthStore.isLoggedIn && AuthStore.isLoggedIn());
     const inScope = this.getAll().find(a =>
       String(a.id) === strId || (a.supabaseId && String(a.supabaseId) === strId)
     );
@@ -1010,29 +1043,53 @@ const ActivityStore = {
       return remoteCached || null;
     }
 
-    // Öğrenci/oynatıcı sayfalarında herhangi bir öğretmenin paylaştığı ders bağlantısı çalışsın
+    // Öğrenci/oynatıcı sayfalarında öğretmenin oluşturup paylaştığı ders bağlantısı çalışsın
     const customMatch = this.getCustomActivitiesRaw().find(a =>
       String(a.id) === strId || (a.supabaseId && String(a.supabaseId) === strId)
     );
     if (customMatch) return { ...customMatch, isSeed: false };
-    const seedMatch = getSeedActivities().find(a => String(a.id) === strId);
-    if (seedMatch) return { ...seedMatch, isSeed: true };
-    if (remoteCached) return remoteCached;
+    // Örnek/hazır derslerden yalnızca siteye üye olup giriş yapmış kullanıcılar yararlanabilir
+    if (isLoggedIn) {
+      const seedMatch = getSeedActivities().find(a => String(a.id) === strId);
+      if (seedMatch) return { ...seedMatch, isSeed: true };
+    }
+    if (remoteCached) {
+      if (!isLoggedIn && this.isSeedActivity(remoteCached)) return null;
+      return remoteCached;
+    }
     if (typeof SharedActivityStore !== 'undefined' && SharedActivityStore.findPlayableSnapshot) {
-      return SharedActivityStore.findPlayableSnapshot(id);
+      const sharedSnap = SharedActivityStore.findPlayableSnapshot(id);
+      if (sharedSnap && (!isLoggedIn && this.isSeedActivity(sharedSnap))) return null;
+      return sharedSnap;
     }
     return null;
+  },
+
+  isSeedCode(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean) return false;
+    return getSeedActivities().some(a => String(a.code || '').toUpperCase() === clean);
+  },
+
+  isSeedId(id) {
+    if (!id) return false;
+    return this.getSeedIds().has(String(id));
   },
 
   findByCode(code) {
     const clean = String(code || '').trim().toUpperCase();
     if (!clean) return null;
+    const isLoggedIn = !!(typeof AuthStore !== 'undefined' && AuthStore.isLoggedIn && AuthStore.isLoggedIn());
     const inScope = this.getAll().find(a => String(a.code || '').toUpperCase() === clean);
     if (inScope) return inScope;
     const customMatch = this.getCustomActivitiesRaw().find(a => String(a.code || '').toUpperCase() === clean);
     if (customMatch) return { ...customMatch, isSeed: false };
-    const seedMatch = getSeedActivities().find(a => String(a.code || '').toUpperCase() === clean);
-    return seedMatch ? { ...seedMatch, isSeed: true } : null;
+    // Örnek derslerin kodlarından yalnızca üye kullanıcılar yararlanabilir
+    if (isLoggedIn) {
+      const seedMatch = getSeedActivities().find(a => String(a.code || '').toUpperCase() === clean);
+      return seedMatch ? { ...seedMatch, isSeed: true } : null;
+    }
+    return null;
   },
 
   save(activity) {

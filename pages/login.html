@@ -7,7 +7,7 @@
   <title>Öğretmen Girişi - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261115_5" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
   <style>
     .login-wrapper {
       min-height: calc(100vh - 64px);
@@ -145,15 +145,15 @@
   <div class="login-card">
     <div class="login-header">
       <div class="login-icon" id="authHeaderIcon">🔐</div>
-      <h1 id="authHeaderTitle" style="font-size:1.65rem; font-weight:900; color:var(--text);">Öğretmen Paneli</h1>
-      <p id="authHeaderSubtitle" style="color:var(--text-muted); font-size:0.92rem; margin-top:4px;">
-        Etkinlik oluşturmak, düzenlemek ve <strong>Sınıfım</strong> modülünü yönetmek için giriş yapın veya ücretsiz kayıt olun.
+      <h1 id="authHeaderTitle" style="font-size:1.55rem; font-weight:900; color:var(--text);">Üye Girişi</h1>
+      <p id="authHeaderSubtitle" style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">
+        Örnek derslerden yararlanmak ve etkinlik oluşturmak için giriş yapın veya ücretsiz üye olun.
       </p>
     </div>
 
     <div class="auth-tabs">
-      <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">🔐 Giriş Yap</button>
-      <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">✨ Kayıt Ol</button>
+      <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Giriş Yap</button>
+      <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Üye Ol</button>
     </div>
 
     <div id="loginError" class="error-banner"></div>
@@ -257,46 +257,25 @@
           </div>
         </div>
 
-        <details style="margin-bottom:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
-          <summary style="cursor:pointer; font-size:0.82rem; font-weight:800; color:var(--text-muted);">⚙️ İsteğe Bağlı Profil &amp; Kurtarma Ayarları</summary>
-          <div style="margin-top:10px;">
-            <div class="form-group">
-              <label class="form-label" for="regUsername">Kullanıcı Adı (Otomatik doldurulur)</label>
-              <input type="text" class="form-control" id="regUsername" placeholder="E-postadan otomatik oluşur" autocomplete="username" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="regSecurityQuestion">Güvenlik Sorusu (Şifre sıfırlama için)</label>
-              <input type="text" class="form-control" id="regSecurityQuestion" value="En sevdiğiniz Türk şairi veya ilk görev okulunuz?" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="regSecurityAnswer">Güvenlik Yanıtı (İsteğe bağlı)</label>
-              <input type="text" class="form-control" id="regSecurityAnswer" placeholder="İsteğe bağlı kurtarma yanıtı..." />
-            </div>
-          </div>
-        </details>
+        <input type="hidden" id="regUsername" value="" />
+        <input type="hidden" id="regSecurityQuestion" value="En sevdiğiniz Türk şairi veya ilk görev okulunuz?" />
+        <input type="hidden" id="regSecurityAnswer" value="" />
 
         <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; font-weight:700; cursor:pointer; color:var(--text); margin-bottom:16px;">
           <input type="checkbox" id="regRememberMe" checked style="width:16px; height:16px; accent-color:var(--primary);" />
-          Kayıt sonrası oturumumu bu cihazda açık tut
+          Oturumumu açık tut
         </label>
 
         <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
-          ✨ E-posta ile Hesap Oluştur
+          Hesap Oluştur
         </button>
       </form>
-
-      <div class="hint-box" style="margin-top:16px;">
-        <strong>☁️ Bulut Eşitleme ve Güvenli Kayıt</strong>
-        <div style="margin-top:4px; line-height:1.55;">
-          Standart E-posta ve Şifrenizle hesabınız oluşturulur; tasarladığınız etkinlikleri <strong>Kaydet ve Paylaş</strong> ile buluta kaydedip <code>?etkinlik=ID</code> linkiyle öğrencilerinizle paylaşabilirsiniz.
-        </div>
-      </div>
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261115_5"></script>
+<script src="../assets/js/app.js?v=20261127_1"></script>
 <script>
   function getRedirectTarget() {
     const raw = new URLSearchParams(window.location.search).get('redirect');

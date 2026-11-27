@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Türkçe öğretimi için interaktif etkinlikler, eğitici kelime oyunları, Parolla, atasözü ve deyim sezdirme çalışmaları, sınıf yönetimi ve akıllı tahta uyumlu dijital ders materyalleri." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261115_5" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261127_1" />
   <style>
     .hero-small {
       background: linear-gradient(135deg, var(--primary) 0%, #0D9488 100%);
@@ -163,7 +163,7 @@
 <!-- KARŞILAMA ALANI -->
 <div class="hero-small" id="heroSection">
   <div style="flex:1; min-width:260px;">
-    <h1 id="heroTitle">👋 Hoş Geldiniz!</h1>
+    <h1 id="heroTitle">Hoş Geldiniz</h1>
     <p id="heroSubtitle">Etkinliklerinizi oluşturun ve öğrencilerinizle paylaşın.</p>
   </div>
   <div id="heroRightActions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"></div>
@@ -172,82 +172,86 @@
 <!-- ANA İÇERİK -->
 <div class="section">
 
-  <!-- İSTATİSTİK KARTLARI -->
-  <div class="grid-4 mb-24" id="statCards"></div>
-
-  <!-- SEZDİRME YÖNTEMİ TANITIM VE HIZLI GEÇİŞ ALANI -->
-  <div class="pedagogy-banner">
-    <div style="flex:1; min-width:240px;">
-      <div style="font-size:0.78rem; font-weight:900; color:#0F766E; letter-spacing:1px; text-transform:uppercase;">✨ MEB Türkiye Yüzyılı Maarif Modeli — Tümevarım Yaklaşımı</div>
-      <h3 style="font-size:1.18rem; font-weight:900; color:#134E4A; margin:4px 0;">🔍 Sezdirme Yöntemiyle Ders Anlatımı Materyalleri</h3>
-      <p style="font-size:0.88rem; color:#115E59; margin:0;">
-        Kuralları doğrudan vermek yerine; <strong>Merak Uyandırma → Gözlem → Karşılaştırma → Yönlendirici Sorular → Sınıflandırma → Çıkarım → Kuralın Keşfi</strong> adımlarıyla kuralı öğrencilerinize buldurun.
+  <!-- ÜYE OLMAYAN KULLANICILAR İÇİN SADE KARŞILAMA EKRANI -->
+  <div id="guestWelcomeView" style="display:none; max-width:640px; margin:20px auto;">
+    <div class="card" style="padding:32px 28px; text-align:center; border-top:4px solid var(--primary);">
+      <div style="font-size:2.6rem; margin-bottom:10px;">🎓</div>
+      <h2 style="font-size:1.4rem; font-weight:900; margin-bottom:8px;">Etkinlik Kodu ile Katıl</h2>
+      <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:20px;">
+        Öğretmeninizin paylaştığı 6 haneli etkinlik kodunu girerek derse doğrudan katılabilirsiniz.
       </p>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-outline btn-sm" style="border-color:#0D9488; color:#0F766E; background:#fff;" onclick="filterToSezdirme()">🔍 Sezdirme Derslerini Göster</button>
-      <button class="btn btn-primary btn-sm teacher-only" style="background:#0D9488;" onclick="openNewSezdirmeModal()">➕ Yeni Sezdirme Dersi Hazırla</button>
-    </div>
-  </div>
+      <div style="display:flex; gap:10px; justify-content:center; max-width:380px; margin:0 auto 28px; flex-wrap:wrap;">
+        <input type="text" id="guestJoinCodeInput" class="form-control" maxlength="6" placeholder="KODU GİRİN"
+          style="flex:1; min-width:160px; text-align:center; font-weight:900; font-family:monospace; font-size:1.15rem; letter-spacing:3px; text-transform:uppercase;"
+          oninput="this.value=this.value.toUpperCase()"
+          onkeydown="if(event.key==='Enter') guestJoinByCode()" />
+        <button type="button" class="btn btn-primary" onclick="guestJoinByCode()">Katıl →</button>
+      </div>
 
-  <!-- ETKİNLİKLER BAŞLIK -->
-  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
-    <div>
-      <h2 class="section-title" id="activitiesHeading" style="margin-bottom:4px;">Etkinliklerim</h2>
-      <p class="section-subtitle" id="activitiesSubheading" style="margin-bottom:0;">Tüm etkinlikleriniz ve sınıf kodları</p>
-    </div>
-    <div id="teacherToolbarActions" class="teacher-only" style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-outline" onclick="restoreDemoActivities()" title="Tüm hazır örnek Türkçe etkinliklerini sıfırlayıp yeniden yükler">🔄 Örnekleri Yükle</button>
-      <button class="btn btn-outline" onclick="openModal('templateModal')">📋 Şablondan Oluştur</button>
-      <button class="btn btn-primary" onclick="openModal('newActivityModal')">➕ Yeni Etkinlik</button>
-    </div>
-  </div>
-
-  <!-- ARAMA -->
-  <div class="search-box">
-    <span class="search-icon">🔍</span>
-    <input type="text" class="form-control" id="searchInput" placeholder="Etkinlik ara (başlık, konu, kod veya tema)..." oninput="renderActivities()" />
-  </div>
-
-  <!-- ÖĞRETMENE ÖZEL DERS SAHİPLİĞİ FİLTRESİ -->
-  <div class="teacher-only" id="ownerFilterWrap" style="margin-bottom:12px;">
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-right:4px;">📚 Ders Kaynağı:</span>
-      <div class="owner-filter-bar" id="ownerFilterBar" style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="filter-btn active" data-owner="all" onclick="setOwnerFilter('all', this)">Tümü</button>
-        <button class="filter-btn" data-owner="mine" onclick="setOwnerFilter('mine', this)">👩‍🏫 Kendi Oluşturduklarım</button>
-        <button class="filter-btn" data-owner="seed" onclick="setOwnerFilter('seed', this)">🏛️ Hazır Dersler</button>
+      <div style="border-top:1px solid var(--border); padding-top:22px; margin-top:8px;">
+        <div style="font-weight:800; font-size:0.95rem; color:var(--text); margin-bottom:6px;">
+          🔒 Örnek Dersler ve Etkinlik Kütüphanesi Üyelere Özeldir
+        </div>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:16px; line-height:1.5;">
+          Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar. Hazır Türkçe derslerini kullanmak ve kendi etkinliklerinizi oluşturmak için giriş yapın veya üye olun.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <a href="pages/login.html" class="btn btn-primary btn-sm">Giriş Yap</a>
+          <a href="pages/login.html?mode=register" class="btn btn-outline btn-sm">Ücretsiz Üye Ol</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MAARİF MODELİ SINIF SEVİYESİ FİLTRESİ -->
-  <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-    <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-right:4px;">🎓 Sınıf Seviyesi:</span>
-    <div class="grade-filter-bar" id="gradeFilter" style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="filter-btn active" data-grade="all" onclick="setGradeFilter('all', this)">Tüm Sınıflar</button>
-      <button class="filter-btn" data-grade="5" onclick="setGradeFilter('5', this)">5. Sınıf</button>
-      <button class="filter-btn" data-grade="6" onclick="setGradeFilter('6', this)">6. Sınıf</button>
-      <button class="filter-btn" data-grade="7" onclick="setGradeFilter('7', this)">7. Sınıf</button>
-      <button class="filter-btn" data-grade="8" onclick="setGradeFilter('8', this)">8. Sınıf (LGS)</button>
+  <!-- ÜYE (ÖĞRETMEN) PANELİ -->
+  <div id="memberDashboardView">
+    <!-- ÜST BAŞLIK VE EYLEMLER -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 class="section-title" id="activitiesHeading" style="margin-bottom:2px;">Derslerim ve Örnek Etkinlikler</h2>
+        <p class="section-subtitle" id="activitiesSubheading" style="margin-bottom:0;">Kendi etkinlikleriniz ve hazır örnek dersler</p>
+      </div>
+      <div id="teacherToolbarActions" class="teacher-only" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="openModal('templateModal')">📋 Şablonlar</button>
+        <button class="btn btn-outline btn-sm" onclick="restoreDemoActivities()" title="Örnek dersleri sıfırlayıp yeniden yükler">🔄 Örnekleri Sıfırla</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newActivityModal')">➕ Yeni Etkinlik</button>
+      </div>
     </div>
-  </div>
 
-  <!-- TÜR FİLTRESİ -->
-  <div class="activity-type-filter" id="typeFilter" style="margin-bottom:20px;">
-    <button class="filter-btn active" data-type="all" onclick="setFilter('all', this)">Tüm Türler</button>
-    <button class="filter-btn" data-type="sezdirme" onclick="setFilter('sezdirme', this)" style="border-color:#0D9488; color:#0F766E;">🔍 Sezdirme Dersi (Konu Anlatımı)</button>
-    <button class="filter-btn" data-type="minideneme" onclick="setFilter('minideneme', this)">📝 Mini Deneme</button>
-    <button class="filter-btn" data-type="presentation" onclick="setFilter('presentation', this)">📊 Sunum</button>
-    <button class="filter-btn" data-type="blank" onclick="setFilter('blank', this)">✏️ Boşluk Doldurma</button>
-    <button class="filter-btn" data-type="wheel" onclick="setFilter('wheel', this)">🎡 Çarkıfelek</button>
-    <button class="filter-btn" data-type="matching" onclick="setFilter('matching', this)">🔗 Eşleştirme</button>
-    <button class="filter-btn" data-type="flashcard" onclick="setFilter('flashcard', this)">🃏 Hafıza Kartları</button>
-    <button class="filter-btn" data-type="parolla" onclick="setFilter('parolla', this)">🔤 Parolla</button>
-  </div>
+    <!-- BİRLEŞTİRİLMİŞ SADE FİLTRE ÇUBUĞU -->
+    <div class="card" style="padding:14px 16px; margin-bottom:20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <div class="search-box" style="flex:1; min-width:220px; max-width:none; margin-bottom:0;">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="form-control" id="searchInput" placeholder="Ders veya kod ara..." oninput="renderActivities()" />
+      </div>
+      <select class="form-control" id="ownerSelectFilter" style="width:auto; min-width:160px;" onchange="setOwnerFilter(this.value)">
+        <option value="all">📚 Tüm Dersler</option>
+        <option value="mine">👩‍🏫 Kendi Derslerim</option>
+        <option value="seed">🏛️ Örnek Dersler</option>
+      </select>
+      <select class="form-control" id="gradeSelectFilter" style="width:auto; min-width:140px;" onchange="setGradeFilter(this.value)">
+        <option value="all">🎓 Tüm Sınıflar</option>
+        <option value="5">5. Sınıf</option>
+        <option value="6">6. Sınıf</option>
+        <option value="7">7. Sınıf</option>
+        <option value="8">8. Sınıf (LGS)</option>
+      </select>
+      <select class="form-control" id="typeSelectFilter" style="width:auto; min-width:175px;" onchange="setFilter(this.value)">
+        <option value="all">🧩 Tüm Türler</option>
+        <option value="sezdirme">🔍 Sezdirme Dersi</option>
+        <option value="minideneme">📝 Mini Deneme</option>
+        <option value="presentation">📊 Sunum</option>
+        <option value="blank">✏️ Boşluk Doldurma</option>
+        <option value="wheel">🎡 Çarkıfelek</option>
+        <option value="matching">🔗 Eşleştirme</option>
+        <option value="flashcard">🃏 Hafıza Kartları</option>
+        <option value="parolla">🔤 Parolla</option>
+      </select>
+    </div>
 
-  <!-- ETKİNLİK IZGARASI -->
-  <div class="grid-3" id="activityGrid"></div>
+    <!-- ETKİNLİK IZGARASI -->
+    <div class="grid-3" id="activityGrid"></div>
+  </div>
 
 </div>
 
@@ -386,7 +390,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/app.js?v=20261115_5"></script>
+<script src="assets/js/app.js?v=20261127_1"></script>
 <script>
   let currentFilter = 'all';
   let currentGradeFilter = 'all';
@@ -574,37 +578,11 @@
 
   // ---- İSTATİSTİK KARTLARI ----
   function renderStats() {
-    const all = ActivityStore.getAll();
-    const total = all.length;
-    const totalPlays = all.reduce((s, a) => s + (a.playCount || 0), 0);
-    const sezdirmeCount = all.filter(a => a.type === 'sezdirme').length;
-    const miniDenemeCount = all.filter(a => a.type === 'minideneme').length;
-
-    document.getElementById('statCards').innerHTML = `
-      <div class="stat-card card" style="cursor:default">
-        <span class="stat-icon">📄</span>
-        <div class="stat-number">${total}</div>
-        <div class="stat-label">Toplam Materyal</div>
-      </div>
-      <div class="stat-card card" style="cursor:pointer; background:linear-gradient(135deg, #0D9488 0%, #0F766E 100%);" onclick="filterToSezdirme()" title="Sezdirme derslerini filtrele">
-        <span class="stat-icon">🔍</span>
-        <div class="stat-number">${sezdirmeCount}</div>
-        <div class="stat-label">Sezdirme Dersleri</div>
-      </div>
-      <div class="stat-card card" style="cursor:default">
-        <span class="stat-icon">📝</span>
-        <div class="stat-number">${miniDenemeCount}</div>
-        <div class="stat-label">Mini Denemeler</div>
-      </div>
-      <div class="stat-card card" style="cursor:default">
-        <span class="stat-icon">🎮</span>
-        <div class="stat-number">${totalPlays}</div>
-        <div class="stat-label">Toplam Uygulama</div>
-      </div>
-    `;
+    const statEl = document.getElementById('statCards');
+    if (!statEl) return;
   }
 
-  // ---- ETKİNLİK KARTI (MAARİF MODELİ ROZETLERİ DAHİL) ----
+  // ---- SADELEŞTİRİLMİŞ ETKİNLİK KARTI ----
   function activityCard(a) {
     const isTeacher = AuthStore.isLoggedIn();
     const icon = typeIcon(a.type);
@@ -614,52 +592,46 @@
     const playUrl = getPlayUrl(a);
 
     const gradeLabel = a.grade ? `${a.grade}. Sınıf` : 'Genel';
-    const themeBadge = a.theme ? `<span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:3px 8px; border-radius:6px; font-weight:600; display:inline-flex; align-items:center; gap:4px;">🏷️ ${a.theme}</span>` : '';
-    const outcomeBadge = a.outcome ? `<span style="font-size:0.72rem; background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:6px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Öğrenme Çıktısı (Maarif Modeli)">🎯 ${a.outcome}</span>` : '';
     const ownerBadge = isTeacher
       ? (ActivityStore.isSeedActivity(a)
-          ? `<span style="font-size:0.72rem; background:#f1f5f9; color:#334155; padding:3px 8px; border-radius:6px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Sistemdeki Hazır Ders">🏛️ Hazır Ders</span>`
-          : `<span style="font-size:0.72rem; background:#f3e8ff; color:#6b21a8; padding:3px 8px; border-radius:6px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="Sizin Oluşturduğunuz Ders">👩‍🏫 Benim Dersim</span>`)
+          ? `<span style="font-size:0.72rem; background:#f1f5f9; color:#334155; padding:2px 8px; border-radius:6px; font-weight:700;">Örnek Ders</span>`
+          : `<span style="font-size:0.72rem; background:#f3e8ff; color:#6b21a8; padding:2px 8px; border-radius:6px; font-weight:700;">Kendi Dersim</span>`)
       : '';
 
     return `
-      <div class="card activity-card" style="position:relative; overflow:visible; border-top: 4px solid ${color};">
-        ${isTeacher ? `
-        <div class="activity-card-actions">
-          <button class="icon-btn" title="Düzenle" onclick="window.location='${editUrl}'">✏️</button>
-          <button class="icon-btn danger" title="Sil" onclick="deleteActivity('${a.id}')">🗑️</button>
-        </div>` : ''}
-        <div style="display:flex; align-items:flex-start; gap:14px;">
-          <div style="width:52px;height:52px;border-radius:12px;background:${color}22;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;">
-            ${icon}
+      <div class="card activity-card" style="position:relative; border-top: 3px solid ${color}; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div>
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div style="width:42px;height:42px;border-radius:10px;background:${color}18;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;">
+                ${icon}
+              </div>
+              <div style="min-width:0;">
+                <div class="card-title" style="font-size:1rem; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.title}</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                  <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">${label}</span>
+                  <span style="font-size:0.72rem; background:#eff6ff; color:#1e40af; padding:2px 7px; border-radius:6px; font-weight:700;">${gradeLabel}</span>
+                  ${ownerBadge}
+                </div>
+              </div>
+            </div>
+            ${isTeacher ? `
+            <button class="icon-btn danger" title="Sil" onclick="deleteActivity('${a.id}')" style="flex-shrink:0;">🗑️</button>` : ''}
           </div>
-          <div style="flex:1;min-width:0;">
-            <div class="card-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.title}</div>
-            <div class="card-muted" style="margin-top:2px;">${label}</div>
-          </div>
+          ${a.description ? `
+          <div style="margin-top:10px;color:var(--text-muted);font-size:0.84rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
+            ${a.description}
+          </div>` : ''}
         </div>
 
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
-          <span style="font-size:0.75rem; background:#eff6ff; color:#1e40af; padding:3px 8px; border-radius:6px; font-weight:700;">🎓 ${gradeLabel}</span>
-          ${ownerBadge}
-          ${themeBadge}
-          ${outcomeBadge}
-        </div>
-
-        <div style="margin:12px 0;color:var(--text-muted);font-size:0.85rem;min-height:36px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
-          ${a.description || '<em>Açıklama yok</em>'}
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <button class="activity-code-badge" onclick="copyCode('${a.code}', event)" title="Kodu kopyala">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;">
+          <button class="activity-code-badge" onclick="copyCode('${a.code}', event)" title="Sınıf kodunu kopyala">
             🔑 ${a.code}
           </button>
-          <span style="font-size:0.8rem;color:var(--text-muted);">🎮 ${a.playCount || 0} oynanma</span>
-        </div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">🕐 ${timeAgo(a.updatedAt)}</div>
-        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
-          ${isTeacher ? `<a href="${editUrl}" class="btn btn-outline btn-sm" style="flex:1;justify-content:center;">✏️ Düzenle</a>` : ''}
-          ${isTeacher && !ActivityStore.isSeedActivity(a) ? `<button type="button" class="btn btn-outline btn-sm" style="flex:1;justify-content:center; border-color:#0D9488; color:#0F766E;" onclick="shareFromDashboard('${a.id}')">📤 Havuz</button>` : ''}
-          <a href="${playUrl}" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;" target="_blank">${isTeacher ? '▶️ Başlat' : '▶️ Etkinliği Başlat'}</a>
+          <div style="display:flex;gap:6px;">
+            ${isTeacher ? `<a href="${editUrl}" class="btn btn-outline btn-sm">Düzenle</a>` : ''}
+            <a href="${playUrl}" class="btn btn-primary btn-sm">▶️ Başlat</a>
+          </div>
         </div>
       </div>
     `;
@@ -696,9 +668,11 @@
   }
 
   function filterToSezdirme() {
-    const btn = document.querySelector('#typeFilter .filter-btn[data-type="sezdirme"]');
-    if (btn) setFilter('sezdirme', btn);
-    document.getElementById('typeFilter')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const sel = document.getElementById('typeSelectFilter');
+    if (sel) {
+      sel.value = 'sezdirme';
+      setFilter('sezdirme');
+    }
   }
 
   function openNewSezdirmeModal() {
@@ -716,45 +690,49 @@
       el.style.display = isTeacher ? '' : 'none';
     });
 
+    const guestView = document.getElementById('guestWelcomeView');
+    const memberView = document.getElementById('memberDashboardView');
+    if (guestView) guestView.style.display = isTeacher ? 'none' : 'block';
+    if (memberView) memberView.style.display = isTeacher ? 'block' : 'none';
+
+    const heroSection = document.getElementById('heroSection');
     const heroTitle = document.getElementById('heroTitle');
     const heroSubtitle = document.getElementById('heroSubtitle');
     const heroRight = document.getElementById('heroRightActions');
-    const heading = document.getElementById('activitiesHeading');
-    const subheading = document.getElementById('activitiesSubheading');
 
     if (isTeacher && acc) {
+      if (heroSection) heroSection.style.display = 'flex';
       const isAdminUser = AuthStore.isAdmin(acc);
       const pendingShareCount = (isAdminUser && typeof SharedActivityStore !== 'undefined') ? SharedActivityStore.getPendingCount() : 0;
-      heroTitle.textContent = `👋 Hoş Geldiniz, ${acc.displayName || acc.email || 'Öğretmenimiz'}!`;
-      heroSubtitle.textContent = isAdminUser
-        ? 'Yönetici Öğretmen Paneli açık — etkinliklerinizi yönetebilir ve paylaşılan öğretmen içeriklerini onaylayabilirsiniz.'
-        : 'Öğretmen Paneli açık — etkinliklerinizi oluşturabilir, düzenleyebilir ve onaylı paylaşım havuzuna gönderebilirsiniz.';
-      const passWarnBtn = `<span style="background:rgba(255,255,255,0.18); padding:6px 14px; border-radius:50px; font-size:0.85rem; font-weight:800;">${isAdminUser ? '🛡️ Yönetici Yetkisi Aktif' : '🔓 Öğretmen Yetkisi Aktif'}</span>`;
+      heroTitle.textContent = `Hoş Geldiniz, ${acc.displayName || acc.email || 'Öğretmenimiz'}`;
+      heroSubtitle.textContent = 'Etkinliklerinizi yönetebilir veya örnek dersleri sınıfınızda başlatabilirsiniz.';
       const pendingBtn = pendingShareCount > 0
-        ? `<a href="pages/paylasimlar.html?tab=admin" class="btn btn-sm" style="background:#FEF3C7; color:#92400E; font-weight:900;">⏳ ${pendingShareCount} Paylaşım Onayınızı Bekliyor</a>`
+        ? `<a href="pages/paylasimlar.html?tab=admin" class="btn btn-sm" style="background:#FEF3C7; color:#92400E; font-weight:900;">⏳ ${pendingShareCount} Onay Bekliyor</a>`
         : '';
-      heroRight.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">${pendingBtn}${passWarnBtn}</div>`;
-      if (heading) heading.textContent = 'Etkinliklerim';
-      if (subheading) subheading.textContent = 'Tüm etkinlikleriniz ve sınıf kodları';
+      heroRight.innerHTML = pendingBtn;
     } else {
-      heroTitle.textContent = '📚 Türkçe Dersi Etkileşimli Etkinlik ve Ders Portalı';
-      heroSubtitle.textContent = 'Sınıf seviyenizi seçerek ders ve etkinliklere katılın veya öğretmeninizin paylaştığı 6 haneli etkinlik kodunu girin.';
-      heroRight.innerHTML = `
-        <div style="display:flex; gap:6px; align-items:center; background:rgba(255,255,255,0.16); padding:6px 8px; border-radius:50px;">
-          <input type="text" id="quickJoinCode" maxlength="6" placeholder="6 HANELİ KOD"
-            style="border:none; background:#fff; color:var(--primary-dark); padding:6px 12px; border-radius:50px; font-weight:900; font-family:monospace; letter-spacing:2px; width:136px; text-transform:uppercase; outline:none; text-align:center;"
-            oninput="this.value=this.value.toUpperCase()"
-            onkeydown="if(event.key==='Enter') quickJoinFromHero()" />
-          <button type="button" class="btn btn-sm" style="background:#fff; color:var(--primary); font-weight:900;" onclick="quickJoinFromHero()">🚀 Katıl</button>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <a href="pages/login.html" class="btn btn-outline-white btn-sm" style="border-color:rgba(255,255,255,0.85); color:#fff;">🔐 Öğretmen Girişi</a>
-          <a href="pages/login.html?mode=register" class="btn btn-sm" style="background:#fff; color:var(--primary); font-weight:800;">✨ Öğretmen Kaydı</a>
-        </div>
-      `;
-      if (heading) heading.textContent = 'Türkçe Etkinlikleri ve Sezdirme Dersleri';
-      if (subheading) subheading.textContent = 'Katılmak istediğiniz etkinliği seçin veya kodunu kopyalayın';
+      if (heroSection) heroSection.style.display = 'none';
     }
+  }
+
+  function guestJoinByCode() {
+    const input = document.getElementById('guestJoinCodeInput');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (code.length < 3) {
+      showToast('Lütfen öğretmeninizin verdiği 6 haneli etkinlik kodunu girin.', 'warning');
+      input?.focus();
+      return;
+    }
+    if (!AuthStore.isLoggedIn() && ActivityStore.isSeedCode(code)) {
+      showToast('Örnek derslerden yalnızca siteye üye kullanıcılar yararlanabilir. Lütfen giriş yapın.', 'warning');
+      return;
+    }
+    const found = ActivityStore.findByCode(code);
+    if (!found) {
+      showToast('Bu koda sahip bir etkinlik bulunamadı.', 'error');
+      return;
+    }
+    window.location.href = getPlayUrl(found);
   }
 
   function shareFromDashboard(activityId) {
@@ -842,24 +820,24 @@
     }
   }
 
-  function setFilter(type, btn) {
+  function setFilter(type) {
     currentFilter = type;
-    document.querySelectorAll('#typeFilter .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    const sel = document.getElementById('typeSelectFilter');
+    if (sel && sel.value !== type) sel.value = type;
     renderActivities();
   }
 
-  function setGradeFilter(grade, btn) {
+  function setGradeFilter(grade) {
     currentGradeFilter = grade;
-    document.querySelectorAll('#gradeFilter .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    const sel = document.getElementById('gradeSelectFilter');
+    if (sel && sel.value !== grade) sel.value = grade;
     renderActivities();
   }
 
-  function setOwnerFilter(owner, btn) {
+  function setOwnerFilter(owner) {
     currentOwnerFilter = owner;
-    document.querySelectorAll('#ownerFilterBar .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    const sel = document.getElementById('ownerSelectFilter');
+    if (sel && sel.value !== owner) sel.value = owner;
     renderActivities();
   }
 
@@ -964,12 +942,9 @@
     renderRoleUI();
     const tur = new URLSearchParams(window.location.search).get('tur');
     if (tur) {
-      const btn = document.querySelector(`#typeFilter .filter-btn[data-type="${tur}"]`);
-      if (btn) {
-        currentFilter = tur;
-        document.querySelectorAll('#typeFilter .filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      }
+      currentFilter = tur;
+      const sel = document.getElementById('typeSelectFilter');
+      if (sel) sel.value = tur;
     }
     renderStats();
     renderActivities();

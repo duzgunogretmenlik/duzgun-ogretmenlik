@@ -7,7 +7,7 @@
   <title>Sezdirme Dersi - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261115_5" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
   <style>
     body { background: #F0FDFA; min-height: 100vh; display: flex; flex-direction: column; }
     .sz-nav {
@@ -359,7 +359,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261115_5"></script>
+<script src="../assets/js/app.js?v=20261127_1"></script>
 <script>
   let activity = null;
   let idx = 0;
@@ -373,8 +373,25 @@
   function saveHyp() { try { sessionStorage.setItem(hypKey(), JSON.stringify(hypotheses)); } catch (e) {} }
 
   function init() {
-    const id = new URLSearchParams(location.search).get('id');
-    activity = id ? ActivityStore.getById(id) : null;
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const code = params.get('code');
+    if (!AuthStore.isLoggedIn() && ((id && ActivityStore.isSeedId(id)) || (code && ActivityStore.isSeedCode(code)))) {
+      document.getElementById('startScreen').innerHTML = `
+        <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px;">
+          <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+          <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px;">Üyelere Özel Örnek Ders</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.55; margin-bottom:22px;">
+            Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar. Örnek dersleri incelemek ve uygulamak için lütfen giriş yapın veya ücretsiz üye olun.
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="login.html" class="btn btn-primary">🔐 Giriş Yap</a>
+            <a href="login.html?mode=register" class="btn btn-outline">✨ Ücretsiz Üye Ol</a>
+          </div>
+        </div>`;
+      return;
+    }
+    activity = id ? ActivityStore.getById(id) : (code ? ActivityStore.findByCode(code) : null);
     if (!activity || activity.type !== 'sezdirme') {
       if (typeof SupabaseService !== 'undefined' && SupabaseService.isPendingEtkinlikLoad()) {
         document.getElementById('startScreen').innerHTML = `<div class="card text-center" style="padding:40px;"><div style="font-size:2.5rem;">⏳</div><h3>Etkinlik Supabase'den yükleniyor...</h3></div>`;
