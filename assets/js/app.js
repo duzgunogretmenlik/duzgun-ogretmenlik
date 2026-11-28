@@ -703,12 +703,12 @@ const AuthStore = {
           || (rawCode && typeof ActivityStore !== 'undefined' && ActivityStore.isSeedCode(rawCode))
           || (!rawId && !rawCode && pathLower.includes('play-parolla.html'));
         if (blockedSeed) {
-          const container = document.querySelector('.quiz-wrapper, .blank-wrapper, .wheel-wrapper, .matching-wrapper, .flashcard-wrapper, .parolla-wrapper, #startScreen, #slideFrame');
+          const container = document.querySelector('.quiz-wrapper, .blank-wrapper, .wheel-wrapper, .matching-wrapper, .flashcard-wrapper, .parolla-wrapper, #arenaRoot, #startScreen, #slideFrame');
           if (container) {
             container.classList.remove('hidden');
             container.style.display = 'block';
             container.innerHTML = `
-              <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px;">
+              <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px; color:var(--text);">
                 <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
                 <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px; color:var(--text);">Üyelere Özel Örnek Ders</h2>
                 <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.55; margin-bottom:22px;">
@@ -1287,6 +1287,12 @@ const ActivityStore = {
         description: 'A\'dan Z\'ye harf çarkı maratonu',
         settings: { timeLimit: 180, allowPass: true },
         questions: JSON.parse(JSON.stringify(DEFAULT_PAROLLA_QUESTIONS))
+      },
+      kartarenasi: {
+        title: 'Yeni Kart Arenası',
+        description: 'Slay the Spire tarzı sıra tabanlı Türkçe dil bilgisi ve cümle kurma kart savaşı',
+        settings: { playerMaxHp: 100, handSize: 6, orderedCheck: true, enableCampfire: true },
+        levels: createDefaultKartArenasiLevels('full')
       }
     };
 
@@ -1683,6 +1689,7 @@ const SharedActivityStore = {
     if (Array.isArray(cloned.cards)) cloned.cards = cloned.cards.map(c => ({ ...c, id: generateId() }));
     if (Array.isArray(cloned.slides)) cloned.slides = cloned.slides.map(s => ({ ...s, id: generateId() }));
     if (Array.isArray(cloned.steps)) cloned.steps = cloned.steps.map(s => ({ ...s, id: generateId() }));
+    if (Array.isArray(cloned.levels)) cloned.levels = cloned.levels.map(l => ({ ...l, id: generateId() }));
 
     ActivityStore.save(cloned);
     list[idx] = { ...item, usageCount: (item.usageCount || 0) + 1 };
@@ -1963,7 +1970,8 @@ function typeLabel(type) {
     matching:     '🔗 Kelime Eşleştirme',
     flashcard:    '🃏 Hafıza Kartları',
     parolla:      '🔤 Parolla (Alfabe Çarkı)',
-    sezdirme:     '🔍 Sezdirme Dersi'
+    sezdirme:     '🔍 Sezdirme Dersi',
+    kartarenasi:  '⚔️ Kart Arenası'
   };
   return labels[type] || type;
 }
@@ -1971,7 +1979,8 @@ function typeLabel(type) {
 function typeIcon(type) {
   const icons = {
     minideneme: '📝', quiz: '📝', presentation: '📊', blank: '✏️',
-    wheel: '🎡', matching: '🔗', flashcard: '🃏', parolla: '🔤', sezdirme: '🔍'
+    wheel: '🎡', matching: '🔗', flashcard: '🃏', parolla: '🔤', sezdirme: '🔍',
+    kartarenasi: '⚔️'
   };
   return icons[type] || '📄';
 }
@@ -1980,9 +1989,279 @@ function typeColor(type) {
   const colors = {
     minideneme: '#6C63FF', quiz: '#6C63FF', presentation: '#43C6AC',
     blank: '#FFB347', wheel: '#FF6584',
-    matching: '#9B59B6', flashcard: '#3498DB', parolla: '#E67E22', sezdirme: '#0D9488'
+    matching: '#9B59B6', flashcard: '#3498DB', parolla: '#E67E22', sezdirme: '#0D9488',
+    kartarenasi: '#E11D48'
   };
   return colors[type] || '#6C63FF';
+}
+
+// ---- KART ARENASI: SLAY THE SPIRE TARZI DÜŞMAN GÖRSELLERİ VE VARSAYILAN BÖLÜMLER ----
+function buildKartEnemySvgDataUrl(kind = 'golem') {
+  const svgNs = 'http' + '://www.w3.org/2000/svg';
+  const scenes = {
+    golem: `
+      <defs><radialGradient id="gGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="200" rx="24" fill="#0F172A"/><circle cx="100" cy="95" r="85" fill="url(#gGlow)"/>
+      <polygon points="48,165 36,105 58,52 100,34 142,52 164,105 152,165" fill="#475569" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="62,62 100,46 138,62 146,112 100,126 54,112" fill="#334155" stroke="#64748B" stroke-width="3"/>
+      <polygon points="70,84 92,90 74,98" fill="#FACC15"/><polygon points="130,84 108,90 126,98" fill="#FACC15"/>
+      <path d="M100 54 L94 70 L106 74 L98 92" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M74 138 L90 132 L100 140 L110 132 L126 138" fill="none" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="26,118 44,96 52,146 32,154" fill="#64748B" stroke="#94A3B8" stroke-width="3"/>
+      <polygon points="174,118 156,96 148,146 168,154" fill="#64748B" stroke="#94A3B8" stroke-width="3"/>
+    `,
+    ejderha: `
+      <defs><radialGradient id="dGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#EF4444" stop-opacity="0.42"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="200" rx="24" fill="#180B14"/><circle cx="100" cy="95" r="85" fill="url(#dGlow)"/>
+      <path d="M22 68 Q52 28 76 74 L58 118 Q34 102 22 68 Z" fill="#991B1B" stroke="#F87171" stroke-width="3"/>
+      <path d="M178 68 Q148 28 124 74 L142 118 Q166 102 178 68 Z" fill="#991B1B" stroke="#F87171" stroke-width="3"/>
+      <path d="M68 42 L54 18 L84 36 Z M132 42 L146 18 L116 36 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5"/>
+      <path d="M64 62 C64 34, 136 34, 136 62 L144 128 C144 156, 56 156, 56 128 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="4"/>
+      <polygon points="74,84 94,92 78,98" fill="#FEF08A"/><polygon points="126,84 106,92 122,98" fill="#FEF08A"/>
+      <path d="M76 126 Q100 142 124 126" fill="none" stroke="#450A0A" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="82,129 87,139 92,131" fill="#FFF"/><polygon points="108,131 113,139 118,129" fill="#FFF"/>
+      <path d="M88 152 Q100 176 112 152" fill="#F97316" opacity="0.85"/>
+    `,
+    buyucu: `
+      <defs><radialGradient id="mGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#A855F7" stop-opacity="0.42"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="200" rx="24" fill="#130B24"/><circle cx="100" cy="95" r="85" fill="url(#mGlow)"/>
+      <path d="M44 172 L68 96 L132 96 L156 172 Z" fill="#4C1D95" stroke="#A78BFA" stroke-width="3"/>
+      <circle cx="100" cy="86" r="32" fill="#090414" stroke="#7C3AED" stroke-width="3"/>
+      <polygon points="42,68 100,14 158,68" fill="#5B21B6" stroke="#C4B5FD" stroke-width="3.5" stroke-linejoin="round"/>
+      <ellipse cx="100" cy="68" rx="62" ry="12" fill="#4C1D95" stroke="#C4B5FD" stroke-width="3"/>
+      <circle cx="88" cy="88" r="5.5" fill="#38BDF8"/><circle cx="112" cy="88" r="5.5" fill="#38BDF8"/>
+      <circle cx="160" cy="112" r="14" fill="#C084FC" opacity="0.9"/><line x1="160" y1="126" x2="152" y2="174" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+    `,
+    sovalye: `
+      <rect width="200" height="200" rx="24" fill="#0B1324"/>
+      <path d="M46 172 C48 126, 152 126, 154 172 Z" fill="#1E293B" stroke="#64748B" stroke-width="4"/>
+      <path d="M84 22 Q100 6 116 22 L106 46 L94 46 Z" fill="#E11D48"/>
+      <rect x="64" y="44" width="72" height="82" rx="22" fill="#334155" stroke="#94A3B8" stroke-width="4"/>
+      <polygon points="72,78 128,78 120,94 80,94" fill="#0F172A"/>
+      <line x1="78" y1="86" x2="94" y2="86" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+      <line x1="106" y1="86" x2="122" y2="86" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+      <line x1="100" y1="54" x2="100" y2="118" stroke="#64748B" stroke-width="4"/>
+    `,
+    mekanik: `
+      <rect width="200" height="200" rx="24" fill="#09191F"/>
+      <line x1="100" y1="20" x2="100" y2="44" stroke="#22D3EE" stroke-width="5"/><circle cx="100" cy="18" r="8" fill="#22D3EE"/>
+      <rect x="52" y="44" width="96" height="84" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-width="4"/>
+      <rect x="66" y="62" width="68" height="28" rx="8" fill="#0F172A" stroke="#0284C7" stroke-width="2"/>
+      <circle cx="84" cy="76" r="7" fill="#34D399"/><circle cx="116" cy="76" r="7" fill="#34D399"/>
+      <rect x="74" y="102" width="52" height="12" rx="4" fill="#0F172A"/><line x1="86" y1="102" x2="86" y2="114" stroke="#38BDF8" stroke-width="2"/><line x1="100" y1="102" x2="100" y2="114" stroke="#38BDF8" stroke-width="2"/><line x1="114" y1="102" x2="114" y2="114" stroke="#38BDF8" stroke-width="2"/>
+      <rect x="44" y="134" width="112" height="38" rx="10" fill="#334155" stroke="#64748B" stroke-width="3"/>
+    `,
+    buzdevi: `
+      <rect width="200" height="200" rx="24" fill="#081C2E"/>
+      <polygon points="50,168 38,98 68,38 100,22 132,38 162,98 150,168" fill="#0284C7" stroke="#BAE6FD" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="68,54 100,36 132,54 138,110 100,128 62,110" fill="#0369A1" stroke="#7DD3FC" stroke-width="3"/>
+      <circle cx="84" cy="84" r="6" fill="#E0F2FE"/><circle cx="116" cy="84" r="6" fill="#E0F2FE"/>
+      <polygon points="82,112 100,122 118,112 112,104 88,104" fill="#E0F2FE"/>
+    `
+  };
+  const body = scenes[kind] || scenes.golem;
+  const svg = `<svg xmlns="${svgNs}" viewBox="0 0 200 200">${body}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const KART_ARENASI_ENEMY_PRESETS = [
+  { key: 'golem', name: 'Yapım Eki Golemi', title: 'Kök ve Ek Muhafızı', avatar: '🗿', hp: 90, attack: 20, taunt: 'Sözcüklerin yapısını bilmeyen bu köprüden geçemez!' },
+  { key: 'ejderha', name: 'Cümle Ejderhası', title: 'Öge Efendisi', avatar: '🐉', hp: 100, attack: 25, taunt: 'Ögeleri doğru dizemeyen ateşime yem olur!' },
+  { key: 'buyucu', name: 'Sözcük Büyücüsü', title: 'Fiilimsi Üstadı', avatar: '🧙‍♂️', hp: 110, attack: 25, taunt: 'Büyülü eklerimi çekimli fiillerle karıştıran kaybeder!' },
+  { key: 'sovalye', name: 'Kara Şövalye', title: 'Tamlama Bekçisi', avatar: '🛡️', hp: 100, attack: 20, taunt: 'Zırhımı yalnızca kusursuz tamlamalar delebilir!' },
+  { key: 'mekanik', name: 'Mekanik Muhafız', title: 'Yazım & Noktalama Robotu', avatar: '🤖', hp: 95, attack: 20, taunt: 'Hatalı kural dizilimi tespit edildi, savunma aktif!' },
+  { key: 'buzdevi', name: 'Kuzey Buz Devi', title: 'Anlam Bilgisi Devi', avatar: '🧊', hp: 120, attack: 30, taunt: 'Soğuk fırtınamı ancak doğru sözcük kombosu eritebilir!' }
+];
+
+function createDefaultKartArenasiLevels(preset = 'full') {
+  const levelEkKok = {
+    id: generateId(),
+    name: '1. Bölüm: Yapım Eki Golemi',
+    enemyPreset: 'golem',
+    enemyName: 'Yapım Eki Golemi',
+    enemyAvatar: '🗿',
+    enemyImage: buildKartEnemySvgDataUrl('golem'),
+    enemyHp: 90,
+    enemyAttack: 20,
+    enemyTitle: 'Kök ve Ek Muhafızı',
+    enemyTaunt: 'Sözcüklerin yapısını bilmeyen bu köprüden geçemez!',
+    rounds: [
+      {
+        id: generateId(),
+        rule: 'İsim kök + isimden isim yapım eki + çoğul eki',
+        hint: 'İsim olan ve "-çı" yapım ekiyle anlamlı yeni isim türetebilen kökü seçip çoğul ekiyle tamamlayın.',
+        resultText: 'Çorapçılar',
+        explanation: '"Çorap" (isim kök) + "-çı" (isimden isim yapım eki) + "-lar/ler" (çoğul eki) → Çorapçılar! ("Koş" fiil köküdür, "Güzel" ise "-çı" ekini alamaz.)',
+        damage: 45,
+        shield: 15,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Güzel', tag: 'İsim / Sıfat Kök', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'Koş', tag: 'Fiil Kök', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'Çorap', tag: 'İsim Kök', cardType: 'attack', isCorrect: true, order: 1 },
+          { id: generateId(), text: '-lar/ler', tag: 'Çoğul Eki', cardType: 'power', isCorrect: true, order: 3 },
+          { id: generateId(), text: '-çı', tag: 'İsimden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: '-leşmek', tag: 'İsimden Fiil Yapım Eki', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      },
+      {
+        id: generateId(),
+        rule: 'Fiil kök + fiilden isim yapım eki + bulunma hâl eki',
+        hint: 'Önce bir fiil kökü seçin, ondan bir yer/kavram ismi türetin ve bulunma hâl eki (-da/-de/-ta/-te) getirin.',
+        resultText: 'Durakta',
+        explanation: '"Dur-" (fiil kök) + "-ak" (fiilden isim yapım eki) + "-ta" (bulunma hâl eki) → Durakta!',
+        damage: 45,
+        shield: 20,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Dur-', tag: 'Fiil Kök', cardType: 'attack', isCorrect: true, order: 1 },
+          { id: generateId(), text: '-ak', tag: 'Fiilden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: '-ta/-te', tag: 'Bulunma Hâl Eki', cardType: 'power', isCorrect: true, order: 3 },
+          { id: generateId(), text: 'Ev', tag: 'İsim Kök', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: '-yor', tag: 'Şimdiki Zaman Eki', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: '-lık', tag: 'İsimden İsim Eki', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      }
+    ]
+  };
+
+  const levelCumleOgeleri = {
+    id: generateId(),
+    name: '2. Bölüm: Cümle Ejderhası',
+    enemyPreset: 'ejderha',
+    enemyName: 'Cümle Ejderhası',
+    enemyAvatar: '🐉',
+    enemyImage: buildKartEnemySvgDataUrl('ejderha'),
+    enemyHp: 100,
+    enemyAttack: 25,
+    enemyTitle: 'Cümlenin Ögeleri Efendisi',
+    enemyTaunt: 'Ögeleri doğru sırayla dizemeyen ateşime yem olur!',
+    rounds: [
+      {
+        id: generateId(),
+        rule: 'Özne + Yer Tamlayıcısı + Belirtili Nesne + Yüklem',
+        hint: 'Kim? (Özne) → Nerede? (Yer Tamlayıcısı) → Neyi? (Belirtili Nesne) → Yargı (Yüklem) sırasıyla cümleyi kurun.',
+        resultText: 'Genç yazar kütüphanede yeni romanını imzaladı.',
+        explanation: 'Genç yazar (Özne) + kütüphanede (Yer Tamlayıcısı) + yeni romanını (Belirtili Nesne) + imzaladı (Yüklem).',
+        damage: 50,
+        shield: 20,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Genç yazar', tag: 'Özne', cardType: 'attack', isCorrect: true, order: 1 },
+          { id: generateId(), text: 'kütüphanede', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: true, order: 2 },
+          { id: generateId(), text: 'yeni romanını', tag: 'Belirtili Nesne', cardType: 'attack', isCorrect: true, order: 3 },
+          { id: generateId(), text: 'imzaladı.', tag: 'Yüklem', cardType: 'power', isCorrect: true, order: 4 },
+          { id: generateId(), text: 'heyecanla', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'sabahleyin', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      },
+      {
+        id: generateId(),
+        rule: 'Zarf Tümleci + Özne + Belirtisiz Nesne + Yüklem',
+        hint: 'Ne zaman? (Zarf Tümleci) → Kim? (Özne) → Ne? (Belirtisiz Nesne) → Yüklem dizilişini oluşturun.',
+        resultText: 'Her akşam dedem masal anlatır.',
+        explanation: 'Her akşam (Zarf Tümleci) + dedem (Özne) + masal (Belirtisiz Nesne) + anlatır (Yüklem).',
+        damage: 50,
+        shield: 20,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Her akşam', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: true, order: 1 },
+          { id: generateId(), text: 'dedem', tag: 'Özne', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: 'masal', tag: 'Belirtisiz Nesne', cardType: 'attack', isCorrect: true, order: 3 },
+          { id: generateId(), text: 'anlatır.', tag: 'Yüklem', cardType: 'power', isCorrect: true, order: 4 },
+          { id: generateId(), text: 'bahçede', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'bize', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      }
+    ]
+  };
+
+  const levelFiilimsiBoss = {
+    id: generateId(),
+    name: '3. Bölüm (Boss): Sözcük Büyücüsü',
+    enemyPreset: 'buyucu',
+    enemyName: 'Sözcük Büyücüsü',
+    enemyAvatar: '🧙‍♂️',
+    enemyImage: buildKartEnemySvgDataUrl('buyucu'),
+    enemyHp: 110,
+    enemyAttack: 25,
+    enemyTitle: 'Kule Başbüyücüsü',
+    enemyTaunt: 'Son katın mührünü yalnızca tamlamaları ve fiilimsileri tanıyan kırabilir!',
+    rounds: [
+      {
+        id: generateId(),
+        rule: 'Belirtme Sıfatı + Niteleme Sıfatı + İsim',
+        hint: 'Önce sayı/belgisizlik bildiren sıfatı, sonra "Nasıl?" sorusuna yanıt veren niteleme sıfatını, en son ismi koyun.',
+        resultText: 'Bir kırmızı elma',
+        explanation: 'Bir (Belirtme sıfatı) + kırmızı (Niteleme sıfatı) + elma (İsim) → Sıfat Tamlaması!',
+        damage: 55,
+        shield: 20,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Bir', tag: 'Belirtme Sıfatı', cardType: 'skill', isCorrect: true, order: 1 },
+          { id: generateId(), text: 'kırmızı', tag: 'Niteleme Sıfatı', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: 'elma', tag: 'İsim', cardType: 'power', isCorrect: true, order: 3 },
+          { id: generateId(), text: 'hızla', tag: 'Durum Zarfı', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'koştu', tag: 'Çekimli Fiil', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'fakat', tag: 'Bağlaç', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      },
+      {
+        id: generateId(),
+        rule: 'İsim-Fiil + Sıfat-Fiil + Zarf-Fiil',
+        hint: 'Sırasıyla -ma/-ış/-mak (İsim-fiil), -an/-ası/-mez... (Sıfat-fiil) ve -ıp/-arak/-ınca... (Zarf-fiil) alan sözcükleri seçin.',
+        resultText: 'okumak + koşan + gülerek',
+        explanation: '"okumak" (-mak isim-fiil), "koşan" (-an sıfat-fiil) ve "gülerek" (-erek zarf-fiil) üçlü kombosu büyüyü bozdu!',
+        damage: 55,
+        shield: 25,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'okumak', tag: 'İsim-Fiil', cardType: 'attack', isCorrect: true, order: 1 },
+          { id: generateId(), text: 'koşan', tag: 'Sıfat-Fiil', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: 'gülerek', tag: 'Zarf-Fiil', cardType: 'power', isCorrect: true, order: 3 },
+          { id: generateId(), text: 'okudu', tag: 'Çekimli Fiil', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'kitaplar', tag: 'Çoğul İsim', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'okulda', tag: 'Bulunma Hâli', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      }
+    ]
+  };
+
+  if (preset === 'ek_kok') return [levelEkKok];
+  if (preset === 'cumle_ogeleri') return [levelCumleOgeleri];
+  if (preset === 'blank') {
+    return [{
+      id: generateId(),
+      name: '1. Bölüm: Kule Muhafızı',
+      enemyPreset: 'sovalye',
+      enemyName: 'Kule Muhafızı',
+      enemyAvatar: '🛡️',
+      enemyImage: buildKartEnemySvgDataUrl('sovalye'),
+      enemyHp: 100,
+      enemyAttack: 20,
+      enemyTitle: '1. Kat Boss\'u',
+      enemyTaunt: 'Kurala uyan kartları bul bakalım!',
+      rounds: [{
+        id: generateId(),
+        rule: 'İsim kök + isimden isim yapım eki + çoğul eki',
+        hint: 'Kurala uygun kartları sırayla seçin.',
+        resultText: 'Çorapçılar',
+        explanation: '',
+        damage: 50,
+        shield: 15,
+        ordered: true,
+        cards: [
+          { id: generateId(), text: 'Güzel', tag: 'İsim Kök', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'Koş', tag: 'Fiil Kök', cardType: 'skill', isCorrect: false, order: 0 },
+          { id: generateId(), text: 'Çorap', tag: 'İsim Kök', cardType: 'attack', isCorrect: true, order: 1 },
+          { id: generateId(), text: '-çı', tag: 'Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+          { id: generateId(), text: '-lar/ler', tag: 'Çoğul Eki', cardType: 'power', isCorrect: true, order: 3 },
+          { id: generateId(), text: '-leşmek', tag: 'Fiil Yapım Eki', cardType: 'skill', isCorrect: false, order: 0 }
+        ]
+      }]
+    }];
+  }
+  return [levelEkKok, levelCumleOgeleri, levelFiilimsiBoss];
 }
 
 // ---- HTML KAÇIŞ YARDIMCISI VE HTTPS DÖNÜŞTÜRÜCÜ ----
@@ -3552,6 +3831,21 @@ function getSeedActivities() {
       playCount: 38,
       settings: { timeLimit: 180, allowPass: true },
       questions: JSON.parse(JSON.stringify(DEFAULT_PAROLLA_QUESTIONS))
+    },
+    {
+      id: 'demo_6_kartarenasi',
+      type: 'kartarenasi',
+      grade: '6',
+      theme: 'Dilimizin Zenginliği',
+      outcome: 'DYS.DO.6.1 / DYS.DO.8.2',
+      title: '⚔️ Kart Arenası: Ek-Kök Golemi ve Cümle Ejderhası',
+      description: 'Slay the Spire tarzı kart savaşı! Her elde değişen dil bilgisi kuralına göre doğru kartları dizerek düşmanları alt edin.',
+      code: '6KRA01',
+      createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
+      updatedAt: new Date(Date.now()).toISOString(),
+      playCount: 41,
+      settings: { playerMaxHp: 100, handSize: 6, orderedCheck: true },
+      levels: createDefaultKartArenasiLevels()
     }
   ];
 }
@@ -5225,7 +5519,8 @@ const SupabaseService = {
       wheel:        'play-wheel.html',
       matching:     'play-matching.html',
       flashcard:    'play-flashcard.html',
-      parolla:      'play-parolla.html'
+      parolla:      'play-parolla.html',
+      kartarenasi:  'play-kartarenasi.html'
     };
     return map[activity?.type] || 'play-quiz.html';
   },
@@ -5420,6 +5715,10 @@ const SupabaseService = {
       : null;
 
     if (isJoinOrIndex) {
+      if (!AuthStore.isLoggedIn() && ActivityStore.isSeedId(etkinlikId)) {
+        showToast('Örnek derslerden yalnızca siteye üye kullanıcılar yararlanabilir.', 'warning');
+        return;
+      }
       if (localAct) {
         const prefix = AuthStore._isInPagesDir() ? '' : 'pages/';
         window.location.replace(`${prefix}${this.getPlayRelativePath(localAct)}?etkinlik=${encodeURIComponent(etkinlikId)}`);

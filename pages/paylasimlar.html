@@ -7,8 +7,8 @@
   <title>Öğretmen Paylaşımları - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
-  <link rel="stylesheet" href="../assets/css/games.css?v=20261127_1" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261128_2" />
   <style>
     .share-tabs-bar {
       display: flex;
@@ -210,6 +210,7 @@
       <select class="form-control" id="poolTypeFilter" style="width:auto; min-width:180px;" onchange="renderPool()">
         <option value="all">📚 Tüm Etkinlik Türleri</option>
         <option value="sezdirme">🔍 Sezdirme Dersi</option>
+        <option value="kartarenasi">⚔️ Kart Arenası</option>
         <option value="minideneme">📝 Mini Deneme</option>
         <option value="presentation">📊 Sunum</option>
         <option value="blank">✏️ Boşluk Doldurma</option>
@@ -325,7 +326,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261127_1"></script>
+<script src="../assets/js/app.js?v=20261128_2"></script>
 <script>
   let currentShareTab = 'pool';
   let currentAdminStatusFilter = 'pending';
@@ -350,7 +351,8 @@
       wheel:        `play-wheel.html?id=${item.id}`,
       matching:     `play-matching.html?id=${item.id}`,
       flashcard:    `play-flashcard.html?id=${item.id}`,
-      parolla:      `play-parolla.html?id=${item.id}`
+      parolla:      `play-parolla.html?id=${item.id}`,
+      kartarenasi:  `play-kartarenasi.html?id=${item.id}`
     };
     return map[type] || `play-quiz.html?id=${item.id}`;
   }
@@ -366,6 +368,7 @@
     if (t === 'matching') return `${(snap.pairs || []).length} Eşleştirme Çifti`;
     if (t === 'flashcard') return `${(snap.cards || []).length} Kart`;
     if (t === 'parolla') return `${(snap.questions || []).length} Harf Sorusu`;
+    if (t === 'kartarenasi') return `${(snap.levels || []).length} Bölüm / Düşman`;
     return 'Etkinlik İçeriği';
   }
 
@@ -842,6 +845,22 @@
           <strong>[${esc(q.letter)}]</strong> ${esc(q.question)} → <strong style="color:#15803D;">${esc(q.answer)}</strong>
         </div>
       `).join('') || '<p>Parolla sorusu yok.</p>';
+    }
+
+    if (t === 'kartarenasi') {
+      return (snap.levels || []).map((lvl, idx) => `
+        <div class="preview-item-box">
+          <div style="font-weight:900; color:#E11D48; margin-bottom:4px;">
+            ${idx + 1}. Bölüm: ${esc(lvl.enemyAvatar || '👹')} ${esc(lvl.enemyName || 'Düşman')} (❤️ ${lvl.enemyHp || 100} HP)
+          </div>
+          ${(lvl.rounds || []).map((r, ri) => `
+            <div style="font-size:0.84rem; margin-top:4px; padding-left:8px; border-left:2px solid #FDA4AF;">
+              <strong>${ri + 1}. El Kuralı:</strong> ${esc(r.rule)} <br/>
+              <span style="color:var(--text-muted);">Kartlar: ${(r.cards || []).map(c => esc(c.text)).join(', ')}</span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('') || '<p>Bölüm bulunmuyor.</p>';
     }
 
     return '<p>Önizleme içeriği hazır.</p>';

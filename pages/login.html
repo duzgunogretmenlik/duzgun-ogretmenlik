@@ -7,7 +7,7 @@
   <title>Öğretmen Girişi - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
   <style>
     .login-wrapper {
       min-height: calc(100vh - 64px);
@@ -195,35 +195,27 @@
 
       <!-- ŞİFRE KURTARMA / SIFIRLAMA ALANI -->
       <div id="forgotBox" class="forgot-box">
-        <h3 style="font-size:1rem; font-weight:900; color:var(--text); margin-bottom:8px;">🔑 Şifre Sıfırlama</h3>
-        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
-          <div style="font-size:0.82rem; font-weight:800; color:#1E40AF; margin-bottom:6px;">📧 E-posta ile Sıfırlama Bağlantısı (Supabase)</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="email" class="form-control" id="forgotResetEmail" placeholder="Kayıtlı e-posta adresiniz..." style="flex:1; min-width:180px;" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="handleSupabasePasswordReset()">Bağlantı Gönder</button>
+        <h3 style="font-size:0.96rem; font-weight:900; color:var(--text); margin-bottom:8px;">🔑 Şifre Sıfırlama</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="email" class="form-control" id="forgotResetEmail" placeholder="Kayıtlı e-posta adresiniz..." style="flex:1; min-width:180px;" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="handleSupabasePasswordReset()">Sıfırlama Bağlantısı Gönder</button>
+        </div>
+        <details style="font-size:0.82rem; color:var(--text-muted);">
+          <summary style="cursor:pointer; font-weight:700;">Yerel güvenlik sorusu ile sıfırla</summary>
+          <div style="margin-top:10px;">
+            <div class="form-group" style="margin-bottom:10px;">
+              <input type="text" class="form-control" id="forgotUsername" placeholder="Kullanıcı adı..." oninput="updateForgotQuestion()" />
+            </div>
+            <div id="forgotQuestionText" style="background:var(--bg); padding:8px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; color:var(--primary-dark); margin-bottom:10px;"></div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <input type="text" class="form-control" id="forgotAnswer" placeholder="Güvenlik yanıtı..." />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <input type="password" class="form-control" id="forgotNewPass" placeholder="Yeni şifre..." />
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="handleResetPassword()">Şifreyi Güncelle</button>
           </div>
-        </div>
-        <div style="font-size:0.85rem; font-weight:800; color:var(--text-muted); margin-bottom:8px;">Veya Yerel Güvenlik Sorusu ile Sıfırla:</div>
-        <div class="form-group">
-          <label class="form-label" for="forgotUsername">Kullanıcı Adı</label>
-          <input type="text" class="form-control" id="forgotUsername" placeholder="Şifresini sıfırlayacağınız kullanıcı adı..." oninput="updateForgotQuestion()" />
-        </div>
-        <div id="forgotQuestionText" style="background:var(--bg); padding:10px 12px; border-radius:8px; font-size:0.88rem; font-weight:700; color:var(--primary-dark); margin-bottom:12px;"></div>
-        <div class="form-group">
-          <label class="form-label" for="forgotAnswer">Güvenlik Yanıtı</label>
-          <input type="text" class="form-control" id="forgotAnswer" placeholder="Güvenlik sorusunun yanıtı..." />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="forgotNewPass">Yeni Şifre</label>
-          <div class="pass-input-wrap">
-            <input type="password" class="form-control" id="forgotNewPass" placeholder="En az 4 karakter yeni şifre..." />
-            <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('forgotNewPass', this)" title="Şifreyi Göster/Gizle">👁️</button>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleForgotBox()">İptal</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="handleResetPassword()">✅ Şifreyi Sıfırla ve Giriş Yap</button>
-        </div>
+        </details>
       </div>
     </div>
 
@@ -275,7 +267,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261127_1"></script>
+<script src="../assets/js/app.js?v=20261128_2"></script>
 <script>
   function getRedirectTarget() {
     const raw = new URLSearchParams(window.location.search).get('redirect');
@@ -296,11 +288,11 @@
     document.getElementById('registerPanel').style.display = isReg ? 'block' : 'none';
     document.getElementById('tabLoginBtn').classList.toggle('active', !isReg);
     document.getElementById('tabRegisterBtn').classList.toggle('active', isReg);
-    document.getElementById('authHeaderIcon').textContent = isReg ? '👩‍🏫' : '🔐';
-    document.getElementById('authHeaderTitle').textContent = isReg ? 'Yeni Öğretmen Kaydı' : 'Öğretmen Paneli Girişi';
+    document.getElementById('authHeaderIcon').textContent = isReg ? '✨' : '🔐';
+    document.getElementById('authHeaderTitle').textContent = isReg ? 'Ücretsiz Üye Ol' : 'Üye Girişi';
     document.getElementById('authHeaderSubtitle').innerHTML = isReg
-      ? 'Ücretsiz öğretmen hesabınızı oluşturarak <strong>hazır derslere</strong> ve <strong>kendi derslerinize</strong> hemen başlayın.'
-      : 'Etkinlik oluşturmak, düzenlemek ve <strong>Sınıfım</strong> modülünü yönetmek için giriş yapın veya kayıt olun.';
+      ? 'Hesabınızı oluşturarak <strong>örnek derslerden</strong> hemen yararlanın ve kendi etkinliklerinizi hazırlayın.'
+      : 'Örnek derslerden yararlanmak ve etkinlik oluşturmak için giriş yapın veya ücretsiz üye olun.';
     clearLoginMessages();
   }
 

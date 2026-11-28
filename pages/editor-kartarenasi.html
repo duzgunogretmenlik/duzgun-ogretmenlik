@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <title>Kart Arenası Editörü - DüzgünÖğretmenlik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261128_2" />
+  <style>
+    body { background: var(--bg); }
+    .editor-topbar {
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px; gap: 12px; flex-wrap: wrap;
+      position: sticky; top: 64px; z-index: 50;
+    }
+    .ka-editor-layout {
+      max-width: 1260px;
+      margin: 24px auto;
+      padding: 0 16px 64px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .ka-editor-layout { grid-template-columns: 1fr; }
+    }
+    .ka-sidebar {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      position: sticky;
+      top: 132px;
+    }
+    .level-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: var(--transition);
+      background: #fff;
+    }
+    .level-item:hover { border-color: #E11D48; background: #FFF1F2; }
+    .level-item.active {
+      border-color: #E11D48;
+      background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15);
+    }
+    .enemy-config-box {
+      background: linear-gradient(135deg, #0F172A 0%, #2E102D 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      border: 2px solid #F43F5E;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    }
+    .enemy-config-box .form-label { color: #FDA4AF; font-size: 0.8rem; margin-bottom: 5px; }
+    .enemy-preset-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .enemy-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #F8FAFC;
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .enemy-preset-btn:hover, .enemy-preset-btn.active {
+      background: #E11D48;
+      border-color: #FDA4AF;
+      transform: translateY(-1px);
+    }
+    .avatar-chip {
+      font-size: 1.35rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .avatar-chip:hover, .avatar-chip.selected {
+      background: #E11D48;
+      border-color: #fff;
+      transform: scale(1.08);
+    }
+    .round-box {
+      background: #fff;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      border-top: 5px solid #E11D48;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-row-grid {
+      display: grid;
+      grid-template-columns: 32px minmax(135px, 1.4fr) minmax(125px, 1.15fr) 125px minmax(145px, 1.1fr) 74px 36px;
+      gap: 8px;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .card-row-grid.is-correct {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+    }
+    .card-row-grid.is-trap {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+    @media (max-width: 860px) {
+      .card-row-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card-grid-headers { display: none !important; }
+    }
+    .preset-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #FDA4AF;
+      background: #FFF1F2;
+      color: #9F1239;
+      font-family: var(--font);
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .preset-btn:hover {
+      background: #E11D48;
+      color: #fff;
+      border-color: #E11D48;
+    }
+    .mini-icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-icon-btn:hover { border-color: #E11D48; color: #E11D48; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <span class="logo-icon">📚</span> DüzgünÖğretmenlik
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="../index.html">← Panele Dön</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <span style="font-size:0.85rem; font-weight:700;" id="saveStatus">✅ Kaydedildi</span>
+    <button class="btn btn-primary btn-sm" onclick="saveActivity()">💾 Kaydet</button>
+    <a id="previewBtn" href="#" target="_blank" class="btn btn-outline btn-sm">▶️ Arenada Dene</a>
+  </div>
+</nav>
+
+<div class="editor-topbar">
+  <div style="flex:1; min-width:220px;">
+    <input type="text" class="form-control" id="activityTitle" placeholder="Kart Arenası etkinliği başlığı..."
+      style="font-size:1.05rem; font-weight:800;" oninput="markDirty()" />
+  </div>
+  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <select id="activityGrade" class="form-control" style="width:auto; padding:8px 12px; font-weight:700;" onchange="markDirty()">
+      <option value="5">🎓 5. Sınıf</option>
+      <option value="6">🎓 6. Sınıf</option>
+      <option value="7">🎓 7. Sınıf</option>
+      <option value="8">🎓 8. Sınıf (LGS)</option>
+    </select>
+    <input type="text" class="form-control" id="activityTheme" placeholder="Tema / Konu..." style="width:190px; padding:8px 12px;" oninput="markDirty()" />
+    <span id="codeDisplay" class="activity-code-badge" style="cursor:default;"></span>
+  </div>
+</div>
+
+<div class="ka-editor-layout">
+
+  <!-- SOL PANEL: KULE KATLARI (BÖLÜMLER VE DÜŞMANLAR) -->
+  <div class="ka-sidebar">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:0.94rem; color:#9F1239;">🏰 Kule Bölümleri</strong>
+      <span class="badge" style="background:#FFE4E6; color:#E11D48;" id="levelCountBadge">1 Bölüm</span>
+    </div>
+    <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
+      Öğrenciler kulede bölüm bölüm ilerler. Her bölümde özelleştirilmiş bir düşman ve her turda değişen el kuralları yer alır.
+    </p>
+
+    <div id="levelListContainer"></div>
+
+    <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#E11D48; margin-top:8px;" onclick="addNewLevel()">
+      ➕ Yeni Bölüm (Düşman) Ekle
+    </button>
+
+    <div style="border-top:1px solid var(--border); margin-top:16px; padding-top:14px;">
+      <div style="font-size:0.8rem; font-weight:800; color:var(--text-muted); margin-bottom:10px;">⚙️ Oyun &amp; Kahraman Ayarları</div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:0.78rem; margin-bottom:4px;">❤️ Kahraman Başlangıç Canı (HP)</label>
+        <input type="number" class="form-control" id="playerMaxHpInput" min="30" max="500" value="100" oninput="markDirty()" style="padding:7px 10px;" />
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; font-weight:800; cursor:pointer; margin-bottom:12px; color:var(--text);">
+        <input type="checkbox" id="enableCampfireInput" checked onchange="markDirty()" style="width:16px; height:16px; accent-color:#E11D48;" />
+        🔥 Bölümler Arası Dinlenme Kampı &amp; Tılsım Seçimi
+      </label>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" style="font-size:0.78rem; margin-bottom:4px;">📝 Kısa Açıklama</label>
+        <textarea class="form-control" id="activityDesc" rows="2" placeholder="Öğrencilere gösterilecek açıklama..." oninput="markDirty()" style="font-size:0.82rem; min-height:58px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAĞ PANEL: SEÇİLİ BÖLÜMÜN DÜŞMAN VE EL (TUR) TASARIMI -->
+  <div id="levelEditorMain"></div>
+
+</div>
+
+<!-- HIZLI KURAL & KART METİNDEN OLUŞTURMA MODALI -->
+<div class="modal-overlay" id="quickHandModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h2 class="modal-title">⚡ Hızlı El &amp; Kural Oluştur</h2>
+      <button type="button" class="modal-close" onclick="closeModal('quickHandModal')">✕</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
+      Eli geçme kuralını ve eldeki kartları hızlıca yazın; sistem doğru sıralı kartları ve çeldiricileri otomatik oluşturur.
+    </p>
+    <div class="form-group">
+      <label class="form-label">📜 Bölümü / Eli Geçme Kuralı</label>
+      <input type="text" class="form-control" id="qhRule" placeholder="Örn: İsim kök + isimden isim yapım eki + çoğul eki" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">✅ Doğru Kartlar (Sırasıyla virgülle ayırın)</label>
+      <input type="text" class="form-control" id="qhCorrect" placeholder="Örn: Çorap, -çı, -lar/ler" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">❌ Çeldirici / Yanıltıcı Kartlar (Virgülle ayırın)</label>
+      <input type="text" class="form-control" id="qhTraps" placeholder="Örn: Güzel, Koş, -leşmek" />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">✨ Birleşince Oluşan Sözcük veya Cümle (İsteğe bağlı)</label>
+      <input type="text" class="form-control" id="qhResult" placeholder="Örn: Çorapçılar" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('quickHandModal')">İptal</button>
+      <button type="button" class="btn btn-primary" style="background:#E11D48;" onclick="applyQuickHandModal()">➕ Eli Bölüme Ekle</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/app.js?v=20261128_2"></script>
+<script>
+  let activity = null;
+  let currentLevelIdx = 0;
+  let isDirty = false;
+
+  const ENEMY_AVATARS = ['🗿', '🐉', '🧙‍♂️', '🛡️', '🤖', '🧊', '👹', '🧛', '👾', '🐺', '🦂', '👑'];
+
+  const ROUND_PRESETS = {
+    corapcilar: {
+      rule: 'İsim kök + isimden isim yapım eki + çoğul eki',
+      hint: 'İsim olan ve "-çı" yapım ekiyle anlamlı isim türeten kökü seçip çoğul eki ekleyin.',
+      resultText: 'Çorapçılar',
+      explanation: '"Çorap" (isim kök) + "-çı" (isimden isim yapım eki) + "-lar/ler" (çoğul eki) → Çorapçılar!',
+      damage: 45,
+      shield: 15,
+      ordered: true,
+      cards: [
+        { text: 'Güzel', tag: 'İsim / Sıfat Kök', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'Koş', tag: 'Fiil Kök', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'Çorap', tag: 'İsim Kök', cardType: 'attack', isCorrect: true, order: 1 },
+        { text: '-lar/ler', tag: 'Çoğul Eki', cardType: 'power', isCorrect: true, order: 3 },
+        { text: '-çı', tag: 'İsimden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+        { text: '-leşmek', tag: 'İsimden Fiil Yapım Eki', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    },
+    sevgim: {
+      rule: 'Fiil kök + fiilden isim yapım eki + iyelik eki',
+      hint: 'Fiil kökünden isim türetin ve 1. tekil kişi iyelik (aitlik) eki getirin.',
+      resultText: 'Sevgim',
+      explanation: '"Sev-" (fiil kök) + "-gi" (fiilden isim yapım eki) + "-m" (iyelik eki) → Sevgim!',
+      damage: 50,
+      shield: 15,
+      ordered: true,
+      cards: [
+        { text: 'Sev-', tag: 'Fiil Kök', cardType: 'attack', isCorrect: true, order: 1 },
+        { text: '-gi', tag: 'Fiilden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+        { text: '-m', tag: '1. Tekil İyelik Eki', cardType: 'power', isCorrect: true, order: 3 },
+        { text: 'Göz', tag: 'İsim Kök', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: '-lık', tag: 'İsimden İsim Eki', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: '-dı/-di', tag: 'Geçmiş Zaman Eki', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    },
+    cumle_ogeleri_1: {
+      rule: 'Özne + Yer Tamlayıcısı + Belirtili Nesne + Yüklem',
+      hint: 'Kim? → Nerede? → Neyi? → Yüklem sırasıyla cümleyi kurun.',
+      resultText: 'Genç yazar kütüphanede yeni romanını imzaladı.',
+      explanation: 'Genç yazar (Özne) + kütüphanede (Yer Tamlayıcısı) + yeni romanını (Belirtili Nesne) + imzaladı (Yüklem).',
+      damage: 50,
+      shield: 20,
+      ordered: true,
+      cards: [
+        { text: 'Genç yazar', tag: 'Özne', cardType: 'attack', isCorrect: true, order: 1 },
+        { text: 'kütüphanede', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: true, order: 2 },
+        { text: 'yeni romanını', tag: 'Belirtili Nesne', cardType: 'attack', isCorrect: true, order: 3 },
+        { text: 'imzaladı.', tag: 'Yüklem', cardType: 'power', isCorrect: true, order: 4 },
+        { text: 'heyecanla', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'dün akşam', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    },
+    cumle_ogeleri_2: {
+      rule: 'Zarf Tümleci + Özne + Belirtisiz Nesne + Yüklem',
+      hint: 'Ne zaman? (Zarf Tümleci) → Kim? (Özne) → Ne? (Belirtisiz Nesne) → Yüklem sırasıyla dizin.',
+      resultText: 'Her akşam dedem masal anlatır.',
+      explanation: 'Her akşam (Zarf Tümleci) + dedem (Özne) + masal (Belirtisiz Nesne) + anlatır (Yüklem).',
+      damage: 50,
+      shield: 20,
+      ordered: true,
+      cards: [
+        { text: 'Her akşam', tag: 'Zarf Tümleci', cardType: 'skill', isCorrect: true, order: 1 },
+        { text: 'dedem', tag: 'Özne', cardType: 'attack', isCorrect: true, order: 2 },
+        { text: 'masal', tag: 'Belirtisiz Nesne', cardType: 'attack', isCorrect: true, order: 3 },
+        { text: 'anlatır.', tag: 'Yüklem', cardType: 'power', isCorrect: true, order: 4 },
+        { text: 'bahçede', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'bize', tag: 'Yer Tamlayıcısı', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    },
+    fiilimsiler: {
+      rule: 'İsim-Fiil + Sıfat-Fiil + Zarf-Fiil',
+      hint: 'Sırasıyla bir İsim-Fiil (-ma/-ış/-mak), bir Sıfat-Fiil (-an/-ası/-mez...) ve bir Zarf-Fiil (-ıp/-arak...) kartı oynayın.',
+      resultText: 'okumak + koşan + gülerek',
+      explanation: 'okumak (İsim-fiil), koşan (Sıfat-fiil) ve gülerek (Zarf-fiil) üçlü kombosu tamamlandı!',
+      damage: 55,
+      shield: 20,
+      ordered: true,
+      cards: [
+        { text: 'okumak', tag: 'İsim-Fiil', cardType: 'attack', isCorrect: true, order: 1 },
+        { text: 'koşan', tag: 'Sıfat-Fiil', cardType: 'attack', isCorrect: true, order: 2 },
+        { text: 'gülerek', tag: 'Zarf-Fiil', cardType: 'power', isCorrect: true, order: 3 },
+        { text: 'okudu', tag: 'Çekimli Fiil', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'kitaplar', tag: 'Çoğul İsim', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'yazar', tag: 'Kalıcı İsim', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    },
+    unsuz_benzesmesi: {
+      rule: 'Sert Ünsüzle Biten Kök (FıSTıKÇı ŞaHaP) + Sertleşmiş Yapım Eki + Ayrılma Hâl Eki',
+      hint: 'Ünsüz benzeşmesine (sertleşmeye) uğrayan doğru ekleri sırasıyla birleştirin.',
+      resultText: 'Kitapçıdan',
+      explanation: 'Kitap (p sert ünsüzü) + -çı (c > ç benzeşmesi) + -dan → Kitapçıdan!',
+      damage: 50,
+      shield: 20,
+      ordered: true,
+      cards: [
+        { text: 'Kitap', tag: 'Sert Ünsüzlü Kök', cardType: 'attack', isCorrect: true, order: 1 },
+        { text: '-çı', tag: 'Benzeşmiş Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+        { text: '-dan', tag: 'Ayrılma Hâl Eki', cardType: 'power', isCorrect: true, order: 3 },
+        { text: '-cı', tag: 'Yumuşak Ek (Hatalı)', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: 'Deniz', tag: 'Yumuşak Ünsüzlü Kök', cardType: 'skill', isCorrect: false, order: 0 },
+        { text: '-ler', tag: 'Çoğul Eki', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    }
+  };
+
+  function init() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    activity = id ? ActivityStore.getById(id) : null;
+
+    if (!activity && id && typeof SupabaseService !== 'undefined' && SupabaseService.isPendingEtkinlikLoad()) {
+      return;
+    }
+
+    if (!activity || activity.type !== 'kartarenasi') {
+      activity = ActivityStore.createNew('kartarenasi');
+      ActivityStore.save(activity);
+      window.history.replaceState({}, '', `?id=${activity.id}`);
+    }
+
+    if (!Array.isArray(activity.levels) || activity.levels.length === 0) {
+      activity.levels = createDefaultKartArenasiLevels('full');
+    }
+
+    document.getElementById('activityTitle').value = activity.title || 'Kart Arenası';
+    document.getElementById('activityDesc').value = activity.description || '';
+    document.getElementById('activityGrade').value = activity.grade || '6';
+    document.getElementById('activityTheme').value = activity.theme || 'Dilimizin Zenginliği';
+    document.getElementById('playerMaxHpInput').value = activity.settings?.playerMaxHp || 100;
+    document.getElementById('enableCampfireInput').checked = activity.settings?.enableCampfire !== false;
+    document.getElementById('codeDisplay').textContent = '🔑 ' + activity.code;
+    document.getElementById('previewBtn').href = `play-kartarenasi.html?id=${activity.id}`;
+
+    renderAll();
+  }
+
+  function renderAll() {
+    renderLevelSidebar();
+    renderLevelEditor();
+  }
+
+  function renderLevelSidebar() {
+    const levels = activity.levels || [];
+    if (currentLevelIdx >= levels.length) currentLevelIdx = Math.max(0, levels.length - 1);
+    document.getElementById('levelCountBadge').textContent = `${levels.length} Bölüm`;
+
+    document.getElementById('levelListContainer').innerHTML = levels.map((lvl, idx) => `
+      <div class="level-item ${idx === currentLevelIdx ? 'active' : ''}" onclick="selectLevel(${idx})">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <span style="font-size:1.55rem;">${escHtml(lvl.enemyAvatar || '👹')}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${idx + 1}. Kat: ${escHtml(lvl.enemyName || 'Düşman')}
+            </div>
+            <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">
+              ❤️ ${lvl.enemyHp || 100} HP · 🗡️ ${lvl.enemyAttack || 20} · 🃏 ${(lvl.rounds || []).length} El
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;" onclick="event.stopPropagation();">
+          ${idx > 0 ? `<button type="button" class="mini-icon-btn" title="Yukarı Taşı" onclick="moveLevel(${idx}, -1)">↑</button>` : ''}
+          ${idx < levels.length - 1 ? `<button type="button" class="mini-icon-btn" title="Aşağı Taşı" onclick="moveLevel(${idx}, 1)">↓</button>` : ''}
+          ${levels.length > 1 ? `<button type="button" class="mini-icon-btn" style="color:var(--danger);" title="Bölümü Sil" onclick="deleteLevel(${idx})">✕</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectLevel(idx) {
+    currentLevelIdx = idx;
+    renderAll();
+  }
+
+  function moveLevel(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= activity.levels.length) return;
+    const temp = activity.levels[idx];
+    activity.levels[idx] = activity.levels[target];
+    activity.levels[target] = temp;
+    currentLevelIdx = target;
+    markDirty();
+    renderAll();
+  }
+
+  function addNewLevel() {
+    const presets = (typeof KART_ARENASI_ENEMY_PRESETS !== 'undefined') ? KART_ARENASI_ENEMY_PRESETS : [];
+    const num = (activity.levels || []).length + 1;
+    const p = presets[(num - 1) % Math.max(1, presets.length)] || {
+      key: 'sovalye', name: 'Kara Şövalye', title: `${num}. Kat Muhafızı`, avatar: '🛡️', hp: 100, attack: 20, taunt: 'Kuralı çözmeden bu kattan geçemezsin!'
+    };
+    activity.levels.push({
+      id: generateId(),
+      name: `${num}. Bölüm: ${p.name}`,
+      enemyPreset: p.key,
+      enemyName: p.name,
+      enemyAvatar: p.avatar,
+      enemyImage: typeof buildKartEnemySvgDataUrl === 'function' ? buildKartEnemySvgDataUrl(p.key) : '',
+      enemyHp: p.hp,
+      enemyAttack: p.attack,
+      enemyTitle: p.title,
+      enemyTaunt: p.taunt,
+      rounds: [
+        {
+          id: generateId(),
+          rule: 'İsim kök + isimden isim yapım eki + çoğul eki',
+          hint: 'Kurala uygun kartları sırayla seçip saldırın!',
+          resultText: 'Çorapçılar',
+          explanation: 'Çorap + -çı + -lar → Çorapçılar',
+          damage: 50,
+          shield: 15,
+          ordered: true,
+          cards: [
+            { id: generateId(), text: 'Güzel', tag: 'İsim / Sıfat Kök', cardType: 'skill', isCorrect: false, order: 0 },
+            { id: generateId(), text: 'Koş', tag: 'Fiil Kök', cardType: 'skill', isCorrect: false, order: 0 },
+            { id: generateId(), text: 'Çorap', tag: 'İsim Kök', cardType: 'attack', isCorrect: true, order: 1 },
+            { id: generateId(), text: '-lar/ler', tag: 'Çoğul Eki', cardType: 'power', isCorrect: true, order: 3 },
+            { id: generateId(), text: '-çı', tag: 'İsimden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+            { id: generateId(), text: '-leşmek', tag: 'İsimden Fiil Eki', cardType: 'skill', isCorrect: false, order: 0 }
+          ]
+        }
+      ]
+    });
+    currentLevelIdx = activity.levels.length - 1;
+    markDirty();
+    renderAll();
+    showToast(`${num}. Bölüm (${p.name}) eklendi!`, 'success');
+  }
+
+  function deleteLevel(idx) {
+    if ((activity.levels || []).length <= 1) {
+      showToast('En az 1 bölüm bulunmalıdır!', 'warning');
+      return;
+    }
+    activity.levels.splice(idx, 1);
+    if (currentLevelIdx >= activity.levels.length) currentLevelIdx = activity.levels.length - 1;
+    markDirty();
+    renderAll();
+    showToast('Bölüm silindi.', 'info');
+  }
+
+  function applyEnemyPreset(presetKey) {
+    const presets = (typeof KART_ARENASI_ENEMY_PRESETS !== 'undefined') ? KART_ARENASI_ENEMY_PRESETS : [];
+    const found = presets.find(p => p.key === presetKey);
+    const lvl = activity.levels[currentLevelIdx];
+    if (!found || !lvl) return;
+    lvl.enemyPreset = found.key;
+    lvl.enemyName = found.name;
+    lvl.enemyTitle = found.title;
+    lvl.enemyAvatar = found.avatar;
+    lvl.enemyHp = found.hp;
+    lvl.enemyAttack = found.attack;
+    lvl.enemyTaunt = found.taunt;
+    lvl.enemyImage = typeof buildKartEnemySvgDataUrl === 'function' ? buildKartEnemySvgDataUrl(found.key) : '';
+    markDirty();
+    renderAll();
+    showToast(`Düşman "${found.name}" olarak güncellendi!`, 'success');
+  }
+
+  function renderLevelEditor() {
+    const lvl = activity.levels[currentLevelIdx];
+    if (!lvl) return;
+    if (!Array.isArray(lvl.rounds)) lvl.rounds = [];
+
+    const presets = (typeof KART_ARENASI_ENEMY_PRESETS !== 'undefined') ? KART_ARENASI_ENEMY_PRESETS : [];
+    const enemyPresetButtons = presets.map(p => `
+      <button type="button" class="enemy-preset-btn ${lvl.enemyPreset === p.key ? 'active' : ''}" onclick="applyEnemyPreset('${p.key}')">
+        <span>${p.avatar}</span><span>${escHtml(p.name)}</span>
+      </button>
+    `).join('');
+
+    const avatarChips = ENEMY_AVATARS.map(av => `
+      <button type="button" class="avatar-chip ${lvl.enemyAvatar === av ? 'selected' : ''}" onclick="updateLevelField('enemyAvatar', '${av}'); renderAll();">
+        ${av}
+      </button>
+    `).join('');
+
+    const roundsHtml = lvl.rounds.map((r, rIdx) => renderRoundBox(r, rIdx, lvl.rounds.length)).join('');
+
+    document.getElementById('levelEditorMain').innerHTML = `
+      <!-- ÖZELLEŞTİRİLEBİLİR DÜŞMAN KARTI -->
+      <div class="enemy-config-box">
+        <div style="font-size:0.74rem; font-weight:900; color:#FDA4AF; letter-spacing:0.8px; text-transform:uppercase; margin-bottom:6px;">
+          🎭 Hazır Düşman Karakter Şablonları (Tek Tıkla Seçin veya Aşağıdan Özelleştirin):
+        </div>
+        <div class="enemy-preset-bar">
+          ${enemyPresetButtons}
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:68px; height:68px; border-radius:16px; background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:2.4rem; border:2px solid #FDA4AF; overflow:hidden; flex-shrink:0;">
+              ${lvl.enemyImage ? `<img src="${escHtml(lvl.enemyImage)}" style="width:100%; height:100%; object-fit:cover;" />` : escHtml(lvl.enemyAvatar || '👹')}
+            </div>
+            <div>
+              <div style="font-size:0.75rem; font-weight:900; color:#FDE68A; letter-spacing:1px; text-transform:uppercase;">
+                ${currentLevelIdx + 1}. BÖLÜM DÜŞMANI
+              </div>
+              <h2 style="font-size:1.4rem; font-weight:900; margin:2px 0;">${escHtml(lvl.enemyName || 'Düşman Adı')}</h2>
+              <div style="font-size:0.8rem; color:#CBD5E1;">${escHtml(lvl.enemyTitle || '')}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${avatarChips}
+          </div>
+        </div>
+
+        <div class="grid-4" style="gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="form-label">👹 Düşman Adı</label>
+            <input type="text" class="form-control" value="${escHtml(lvl.enemyName || '')}" placeholder="Örn: Yapım Eki Golemi"
+              oninput="updateLevelField('enemyName', this.value); renderLevelSidebar();" />
+          </div>
+          <div>
+            <label class="form-label">🏷️ Ünvanı / Rolü</label>
+            <input type="text" class="form-control" value="${escHtml(lvl.enemyTitle || '')}" placeholder="Örn: Kök ve Ek Muhafızı"
+              oninput="updateLevelField('enemyTitle', this.value)" />
+          </div>
+          <div>
+            <label class="form-label">❤️ Düşman Canı (HP)</label>
+            <input type="number" class="form-control" min="20" max="1000" value="${Number(lvl.enemyHp || 100)}"
+              oninput="updateLevelField('enemyHp', Number(this.value)); renderLevelSidebar();" />
+          </div>
+          <div>
+            <label class="form-label">🗡️ Yanlışta Vuracağı Hasar</label>
+            <input type="number" class="form-control" min="5" max="200" value="${Number(lvl.enemyAttack || 20)}"
+              oninput="updateLevelField('enemyAttack', Number(this.value)); renderLevelSidebar();" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px;">
+          <div>
+            <label class="form-label">💬 Savaş Sloganı / Meydan Okuma Sözü</label>
+            <input type="text" class="form-control" value="${escHtml(lvl.enemyTaunt || '')}" placeholder="Örn: Sözcüklerin yapısını bilmeyen bu köprüden geçemez!"
+              oninput="updateLevelField('enemyTaunt', this.value)" />
+          </div>
+          <div>
+            <label class="form-label">🖼️ Özel Düşman Görseli (Bilgisayardan Yükle veya URL)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" class="form-control" value="${escHtml(lvl.enemyImage && !lvl.enemyImage.startsWith('data:') ? lvl.enemyImage : '')}"
+                placeholder="https://... görsel bağlantısı" oninput="updateLevelField('enemyImage', this.value)" />
+              <label class="btn btn-sm" style="background:#E11D48; color:#fff; cursor:pointer; white-space:nowrap;">
+                📁 Görsel Seç
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadEnemyImage(this)" />
+              </label>
+              ${lvl.enemyImage ? `<button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" title="Görseli kaldır (Emoji kullan)" onclick="updateLevelField('enemyImage', ''); renderAll();">✕</button>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIZLI KURAL & EL ŞABLONU EKLEME ÇUBUĞU -->
+      <div class="card mb-16" style="padding:14px 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="font-size:0.82rem; font-weight:900; color:var(--text-muted);">
+            ⚡ BU BÖLÜME HAZIR EL (GEÇME KURALI + 6 KART) EKLE:
+          </span>
+          <button type="button" class="btn btn-primary btn-sm" style="background:#0F172A;" onclick="openModal('quickHandModal')">
+            ✍️ Metin Yazarak Hızlı El Oluştur
+          </button>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" onclick="addPresetRound('corapcilar')">➕ İsim Kök + Yapım + Çoğul (Çorap-çı-lar)</button>
+          <button type="button" class="preset-btn" onclick="addPresetRound('sevgim')">➕ Fiil Kök + Yapım + İyelik (Sev-gi-m)</button>
+          <button type="button" class="preset-btn" onclick="addPresetRound('unsuz_benzesmesi')">➕ Ünsüz Benzeşmesi (Kitap-çı-dan)</button>
+          <button type="button" class="preset-btn" onclick="addPresetRound('cumle_ogeleri_1')">➕ Cümlenin Ögeleri 1</button>
+          <button type="button" class="preset-btn" onclick="addPresetRound('cumle_ogeleri_2')">➕ Cümlenin Ögeleri 2</button>
+          <button type="button" class="preset-btn" onclick="addPresetRound('fiilimsiler')">➕ Fiilimsiler (3 Tür)</button>
+        </div>
+      </div>
+
+      <!-- BÖLÜMÜN ELLERİ (TURLARI) -->
+      <div id="roundsContainer">
+        ${roundsHtml}
+      </div>
+
+      <button type="button" class="btn btn-outline" style="width:100%; justify-content:center; border-style:dashed; border-width:2px; padding:14px; border-color:#E11D48; color:#E11D48; font-weight:900;" onclick="addNewRound()">
+        ➕ Bu Bölüme Yeni El (Değişen Kural &amp; 6 Kart) Ekle
+      </button>
+    `;
+  }
+
+  function renderRoundBox(r, rIdx, totalRounds) {
+    const cards = Array.isArray(r.cards) ? r.cards : (r.cards = []);
+    const correctCards = cards.filter(c => c.isCorrect).sort((a, b) => (a.order || 1) - (b.order || 1));
+    const comboPreview = correctCards.length
+      ? correctCards.map((c, i) => `<span style="background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:3px 10px; border-radius:999px; font-weight:800; font-size:0.8rem;">${c.order || (i + 1)}. ${escHtml(c.text)}</span>`).join(' <span style="font-weight:900; color:#0D9488;">+</span> ')
+      : '<span style="color:#DC2626; font-weight:700; font-size:0.82rem;">⚠️ En az 1 doğru kart seçmelisiniz!</span>';
+
+    const cardRowsHtml = cards.map((c, cIdx) => `
+      <div class="card-row-grid ${c.isCorrect ? 'is-correct' : 'is-trap'}">
+        <div style="font-weight:900; font-size:0.8rem; color:var(--text-muted); text-align:center;">
+          #${cIdx + 1}
+        </div>
+        <input type="text" class="form-control" style="padding:7px 10px; font-weight:800;"
+          placeholder="Örn: Çorap, -çı, -lar/ler..."
+          value="${escHtml(c.text || '')}"
+          oninput="updateCardField(${rIdx}, ${cIdx}, 'text', this.value)" />
+        <input type="text" class="form-control" style="padding:7px 10px; font-size:0.83rem;"
+          placeholder="Etiket (İsim Kök, Özne vb.)"
+          value="${escHtml(c.tag || '')}"
+          oninput="updateCardField(${rIdx}, ${cIdx}, 'tag', this.value)" />
+        <select class="form-control" style="padding:7px 8px; font-size:0.8rem; font-weight:700;"
+          onchange="updateCardField(${rIdx}, ${cIdx}, 'cardType', this.value)">
+          <option value="attack" ${(c.cardType || 'attack') === 'attack' ? 'selected' : ''}>⚔️ Kırmızı (Saldırı)</option>
+          <option value="skill" ${c.cardType === 'skill' ? 'selected' : ''}>🛡️ Mavi (Beceri)</option>
+          <option value="power" ${c.cardType === 'power' ? 'selected' : ''}>✨ Altın (Güç)</option>
+        </select>
+        <select class="form-control" style="padding:7px 8px; font-weight:800; font-size:0.8rem; color:${c.isCorrect ? '#166534' : '#991B1B'};"
+          onchange="toggleCardCorrect(${rIdx}, ${cIdx}, this.value === 'true')">
+          <option value="true" ${c.isCorrect ? 'selected' : ''}>✅ Kurala Uygun</option>
+          <option value="false" ${!c.isCorrect ? 'selected' : ''}>❌ Çeldirici Kart</option>
+        </select>
+        <div>
+          ${c.isCorrect ? `
+            <input type="number" class="form-control" min="1" max="12" style="padding:7px 6px; text-align:center; font-weight:900;"
+              title="Kuraldaki Sırası (1, 2, 3...)"
+              value="${Number(c.order || 1)}"
+              oninput="updateCardField(${rIdx}, ${cIdx}, 'order', Number(this.value))" />
+          ` : `<div style="text-align:center; font-size:0.75rem; color:#991B1B; font-weight:700;">Tuzak</div>`}
+        </div>
+        <button type="button" class="icon-btn danger" title="Kartı Sil" onclick="deleteCardFromRound(${rIdx}, ${cIdx})">✕</button>
+      </div>
+    `).join('');
+
+    return `
+      <div class="round-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="background:#E11D48; color:#fff; font-weight:900; font-size:0.82rem; padding:4px 12px; border-radius:999px;">
+              🃏 ${rIdx + 1}. EL (TUR)
+            </span>
+            <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">
+              Eldeki Kart Sayısı: <strong>${cards.length}</strong> (İdeal: 5-6 Kart)
+            </span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="duplicateRound(${rIdx})" title="Bu eli kopyala">📋 Çoğalt</button>
+            ${totalRounds > 1 ? `<button type="button" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger);" onclick="deleteRound(${rIdx})">🗑️ Eli Sil</button>` : ''}
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="form-label">📜 Bu Eli / Bölümü Geçme Kuralı <span style="color:var(--danger)">*</span></label>
+            <input type="text" class="form-control" style="font-weight:800; border-color:#FDA4AF; background:#FFF1F2;"
+              placeholder="Örn: İsim kök + isimden isim yapım eki + çoğul eki"
+              value="${escHtml(r.rule || '')}"
+              oninput="updateRoundField(${rIdx}, 'rule', this.value)" />
+          </div>
+          <div>
+            <label class="form-label">✨ Birleşince Oluşan Sözcük / Cümle (İsteğe Bağlı)</label>
+            <input type="text" class="form-control"
+              placeholder="Örn: Çorapçılar (Saldırı anında ekranda kutlamayla gösterilir)"
+              value="${escHtml(r.resultText || '')}"
+              oninput="updateRoundField(${rIdx}, 'resultText', this.value)" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="form-label">💡 Öğrenciye İpucu (İsteğe Bağlı)</label>
+            <input type="text" class="form-control"
+              placeholder="Örn: İsim olan ve -çı eki alabilen kökü seçin..."
+              value="${escHtml(r.hint || '')}"
+              oninput="updateRoundField(${rIdx}, 'hint', this.value)" />
+          </div>
+          <div>
+            <label class="form-label">📖 Doğru Hamle Sonrası Kısa Açıklama (İsteğe Bağlı)</label>
+            <input type="text" class="form-control"
+              placeholder="Örn: Çorap (isim kök) + -çı (yapım eki) + -lar (çoğul eki)"
+              value="${escHtml(r.explanation || '')}"
+              oninput="updateRoundField(${rIdx}, 'explanation', this.value)" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:14px; background:#F8FAFC; padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">⚔️ Kombo Hasarı:</label>
+            <input type="number" class="form-control" style="width:82px; padding:5px 8px; font-weight:800;" min="10" max="500"
+              value="${Number(r.damage || 45)}" oninput="updateRoundField(${rIdx}, 'damage', Number(this.value))" />
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">🛡️ Kazanılan Kalkan:</label>
+            <input type="number" class="form-control" style="width:78px; padding:5px 8px; font-weight:800;" min="0" max="200"
+              value="${Number(r.shield ?? 15)}" oninput="updateRoundField(${rIdx}, 'shield', Number(this.value))" />
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; cursor:pointer; margin-left:auto;">
+            <input type="checkbox" ${r.ordered !== false ? 'checked' : ''} onchange="updateRoundField(${rIdx}, 'ordered', this.checked)" style="width:16px; height:16px; accent-color:#E11D48;" />
+            🔢 Kartların Sırayla Dizilmesi Zorunlu
+          </label>
+        </div>
+
+        <!-- DOĞRU KOMBO ÖNİZLEMESİ -->
+        <div style="margin-bottom:12px; padding:10px 12px; background:#F0FDFA; border:1px dashed #5EEAD4; border-radius:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.8rem; font-weight:900; color:#0F766E;">🎯 Beklenen Kart Kombo Sırası:</span>
+          <div id="comboPreview_${rIdx}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${comboPreview}</div>
+        </div>
+
+        <div class="card-grid-headers" style="display:grid; grid-template-columns: 32px minmax(135px, 1.4fr) minmax(125px, 1.15fr) 125px minmax(145px, 1.1fr) 74px 36px; gap:8px; padding:0 10px 4px; font-size:0.72rem; font-weight:900; color:var(--text-muted); text-transform:uppercase;">
+          <div>No</div>
+          <div>Kart Metni</div>
+          <div>Tür Etiketi</div>
+          <div>Kart Çerçevesi</div>
+          <div>Kural Durumu</div>
+          <div style="text-align:center;">Sıra No</div>
+          <div></div>
+        </div>
+
+        <div>
+          ${cardRowsHtml}
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" style="border-color:#16A34A; color:#166534;" onclick="addCardToRound(${rIdx}, true)">
+            ➕ Doğru Kart Ekle
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" style="border-color:#DC2626; color:#991B1B;" onclick="addCardToRound(${rIdx}, false)">
+            ➕ Çeldirici (Tuzak) Kart Ekle
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateLevelField(field, value) {
+    const lvl = activity.levels[currentLevelIdx];
+    if (!lvl) return;
+    lvl[field] = value;
+    if (field === 'enemyName') {
+      lvl.name = `${currentLevelIdx + 1}. Bölüm: ${value}`;
+    }
+    markDirty();
+  }
+
+  async function uploadEnemyImage(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImage(file, 420, 420, 0.82);
+      if (dataUrl) {
+        updateLevelField('enemyImage', dataUrl);
+        renderAll();
+        showToast('Özel düşman görseli yüklendi!', 'success');
+      }
+    } catch (e) {
+      showToast('Görsel yüklenemedi.', 'error');
+    }
+  }
+
+  function updateRoundField(rIdx, field, value) {
+    const lvl = activity.levels[currentLevelIdx];
+    if (!lvl || !lvl.rounds[rIdx]) return;
+    lvl.rounds[rIdx][field] = value;
+    markDirty();
+  }
+
+  function updateCardField(rIdx, cIdx, field, value) {
+    const lvl = activity.levels[currentLevelIdx];
+    const round = lvl?.rounds?.[rIdx];
+    const card = round?.cards?.[cIdx];
+    if (!card) return;
+    card[field] = value;
+    markDirty();
+    if (field === 'text' || field === 'order') {
+      refreshComboPreview(rIdx);
+    }
+  }
+
+  function toggleCardCorrect(rIdx, cIdx, isCorrect) {
+    const lvl = activity.levels[currentLevelIdx];
+    const round = lvl?.rounds?.[rIdx];
+    const card = round?.cards?.[cIdx];
+    if (!card) return;
+    card.isCorrect = isCorrect;
+    if (isCorrect) {
+      const maxOrder = round.cards
+        .filter((c, i) => i !== cIdx && c.isCorrect)
+        .reduce((m, c) => Math.max(m, Number(c.order || 0)), 0);
+      card.order = maxOrder + 1;
+      card.cardType = 'attack';
+    } else {
+      card.order = 0;
+      card.cardType = 'skill';
+    }
+    markDirty();
+    renderLevelEditor();
+  }
+
+  function refreshComboPreview(rIdx) {
+    const lvl = activity.levels[currentLevelIdx];
+    const round = lvl?.rounds?.[rIdx];
+    const el = document.getElementById(`comboPreview_${rIdx}`);
+    if (!round || !el) return;
+    const correctCards = (round.cards || []).filter(c => c.isCorrect).sort((a, b) => (a.order || 1) - (b.order || 1));
+    el.innerHTML = correctCards.length
+      ? correctCards.map((c, i) => `<span style="background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:3px 10px; border-radius:999px; font-weight:800; font-size:0.8rem;">${c.order || (i + 1)}. ${escHtml(c.text)}</span>`).join(' <span style="font-weight:900; color:#0D9488;">+</span> ')
+      : '<span style="color:#DC2626; font-weight:700; font-size:0.82rem;">⚠️ En az 1 doğru kart seçmelisiniz!</span>';
+  }
+
+  function addCardToRound(rIdx, isCorrect) {
+    const lvl = activity.levels[currentLevelIdx];
+    const round = lvl?.rounds?.[rIdx];
+    if (!round) return;
+    round.cards = round.cards || [];
+    const nextOrder = isCorrect
+      ? round.cards.filter(c => c.isCorrect).reduce((m, c) => Math.max(m, Number(c.order || 0)), 0) + 1
+      : 0;
+    round.cards.push({
+      id: generateId(),
+      text: isCorrect ? 'Yeni Kart' : 'Çeldirici',
+      tag: isCorrect ? 'Kural Parçası' : 'Tuzak Kart',
+      cardType: isCorrect ? 'attack' : 'skill',
+      isCorrect,
+      order: nextOrder
+    });
+    markDirty();
+    renderLevelEditor();
+  }
+
+  function deleteCardFromRound(rIdx, cIdx) {
+    const lvl = activity.levels[currentLevelIdx];
+    const round = lvl?.rounds?.[rIdx];
+    if (!round || (round.cards || []).length <= 2) {
+      showToast('Bir elde en az 2 kart bulunmalıdır.', 'warning');
+      return;
+    }
+    round.cards.splice(cIdx, 1);
+    markDirty();
+    renderLevelEditor();
+  }
+
+  function duplicateRound(rIdx) {
+    const lvl = activity.levels[currentLevelIdx];
+    const src = lvl?.rounds?.[rIdx];
+    if (!src) return;
+    const copy = JSON.parse(JSON.stringify(src));
+    copy.id = generateId();
+    copy.cards = (copy.cards || []).map(c => ({ ...c, id: generateId() }));
+    lvl.rounds.splice(rIdx + 1, 0, copy);
+    markDirty();
+    renderAll();
+    showToast('El kopyalandı!', 'success');
+  }
+
+  function addNewRound() {
+    const lvl = activity.levels[currentLevelIdx];
+    if (!lvl) return;
+    lvl.rounds = lvl.rounds || [];
+    lvl.rounds.push({
+      id: generateId(),
+      rule: 'İsim kök + isimden isim yapım eki + çoğul eki',
+      hint: 'Kurala uygun kartları sırayla seçip saldırın.',
+      resultText: 'Gözlükçüler',
+      explanation: 'Göz (isim kök) + -lükçü (yapım ekleri) + -ler (çoğul eki)',
+      damage: 50,
+      shield: 15,
+      ordered: true,
+      cards: [
+        { id: generateId(), text: 'Göz', tag: 'İsim Kök', cardType: 'attack', isCorrect: true, order: 1 },
+        { id: generateId(), text: '-lük', tag: 'İsimden İsim Yapım Eki', cardType: 'attack', isCorrect: true, order: 2 },
+        { id: generateId(), text: '-ler', tag: 'Çoğul Eki', cardType: 'power', isCorrect: true, order: 3 },
+        { id: generateId(), text: 'Bak-', tag: 'Fiil Kök', cardType: 'skill', isCorrect: false, order: 0 },
+        { id: generateId(), text: '-iyor', tag: 'Şimdiki Zaman Eki', cardType: 'skill', isCorrect: false, order: 0 },
+        { id: generateId(), text: '-mak', tag: 'İsim-Fiil Eki', cardType: 'skill', isCorrect: false, order: 0 }
+      ]
+    });
+    markDirty();
+    renderAll();
+    showToast('Yeni el (tur) eklendi!', 'success');
+  }
+
+  function addPresetRound(presetKey) {
+    const preset = ROUND_PRESETS[presetKey];
+    const lvl = activity.levels[currentLevelIdx];
+    if (!preset || !lvl) return;
+    const cloned = JSON.parse(JSON.stringify(preset));
+    cloned.id = generateId();
+    cloned.cards = cloned.cards.map(c => ({ ...c, id: generateId() }));
+    lvl.rounds = lvl.rounds || [];
+    lvl.rounds.push(cloned);
+    markDirty();
+    renderAll();
+    showToast('Hazır el şablonu bölüme eklendi!', 'success');
+  }
+
+  function applyQuickHandModal() {
+    const rule = document.getElementById('qhRule').value.trim();
+    const correctRaw = document.getElementById('qhCorrect').value.split(',').map(s => s.trim()).filter(Boolean);
+    const trapsRaw = document.getElementById('qhTraps').value.split(',').map(s => s.trim()).filter(Boolean);
+    const resultText = document.getElementById('qhResult').value.trim();
+
+    if (!rule || correctRaw.length === 0) {
+      showToast('Lütfen geçme kuralını ve en az 1 doğru kartı yazın!', 'warning');
+      return;
+    }
+
+    const cards = [
+      ...correctRaw.map((txt, i) => ({
+        id: generateId(),
+        text: txt,
+        tag: `${i + 1}. Kural Parçası`,
+        cardType: i === correctRaw.length - 1 ? 'power' : 'attack',
+        isCorrect: true,
+        order: i + 1
+      })),
+      ...trapsRaw.map(txt => ({
+        id: generateId(),
+        text: txt,
+        tag: 'Çeldirici',
+        cardType: 'skill',
+        isCorrect: false,
+        order: 0
+      }))
+    ];
+
+    const lvl = activity.levels[currentLevelIdx];
+    lvl.rounds = lvl.rounds || [];
+    lvl.rounds.push({
+      id: generateId(),
+      rule,
+      hint: '',
+      resultText,
+      explanation: '',
+      damage: 50,
+      shield: 15,
+      ordered: true,
+      cards
+    });
+
+    document.getElementById('qhRule').value = '';
+    document.getElementById('qhCorrect').value = '';
+    document.getElementById('qhTraps').value = '';
+    document.getElementById('qhResult').value = '';
+    closeModal('quickHandModal');
+    markDirty();
+    renderAll();
+    showToast(`Yeni el (${cards.length} kart) oluşturuldu!`, 'success');
+  }
+
+  function deleteRound(rIdx) {
+    const lvl = activity.levels[currentLevelIdx];
+    if (!lvl || (lvl.rounds || []).length <= 1) {
+      showToast('Bir bölümde en az 1 el (tur) bulunmalıdır.', 'warning');
+      return;
+    }
+    lvl.rounds.splice(rIdx, 1);
+    markDirty();
+    renderAll();
+    showToast('El silindi.', 'info');
+  }
+
+  function markDirty() {
+    isDirty = true;
+    const st = document.getElementById('saveStatus');
+    if (st) {
+      st.textContent = '⏳ Kaydedilmedi';
+      st.style.color = 'var(--warning)';
+    }
+  }
+
+  function saveActivity() {
+    activity.title = document.getElementById('activityTitle').value.trim() || 'Kart Arenası';
+    activity.description = document.getElementById('activityDesc').value.trim();
+    activity.grade = document.getElementById('activityGrade').value || '6';
+    activity.theme = document.getElementById('activityTheme').value.trim() || 'Dilimizin Zenginliği';
+    activity.settings = {
+      ...(activity.settings || {}),
+      playerMaxHp: Math.max(30, Number(document.getElementById('playerMaxHpInput').value || 100)),
+      enableCampfire: !!document.getElementById('enableCampfireInput').checked
+    };
+    activity.updatedAt = new Date().toISOString();
+    ActivityStore.save(activity);
+    isDirty = false;
+    const st = document.getElementById('saveStatus');
+    if (st) {
+      st.textContent = '✅ Kaydedildi';
+      st.style.color = 'var(--success)';
+    }
+    showToast('Kart Arenası başarıyla kaydedildi!', 'success');
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveActivity();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <title>Kart Arenası - DüzgünÖğretmenlik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261128_2" />
+  <style>
+    body {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(225, 29, 72, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1021 0%, #131B2E 52%, #090D16 100%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ÜST KULE DURUM ÇUBUĞU (SLAY THE SPIRE TOP BAR) */
+    .sts-topbar {
+      background: rgba(9, 13, 22, 0.92);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.35);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(10px);
+      z-index: 40;
+    }
+    .sts-relic-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sts-relic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .sts-map-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sts-map-step {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94A3B8;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sts-map-step.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10B981;
+      color: #A7F3D0;
+    }
+    .sts-map-step.active {
+      background: linear-gradient(135deg, #E11D48, #9F1239);
+      border-color: #FDA4AF;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.55);
+    }
+
+    .ka-arena {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* ELİ GEÇME KURALI PARŞÖMENİ */
+    .sts-rule-banner {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      color: #451A03;
+      border: 3px solid #D97706;
+      border-radius: 18px;
+      padding: 13px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sts-rule-tag {
+      background: #78350F;
+      color: #FEF3C7;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+    .sts-rule-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: #78350F;
+      line-height: 1.3;
+    }
+
+    /* SAVAŞ ALANI */
+    .sts-battlefield {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 280px;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 940px) {
+      .sts-battlefield { grid-template-columns: 1fr; }
+    }
+
+    .sts-fighter {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+    .sts-fighter.hero {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 32px rgba(14, 165, 233, 0.14);
+    }
+    .sts-fighter.enemy {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 12px 32px rgba(225, 29, 72, 0.2);
+    }
+
+    .sts-portrait {
+      width: 112px;
+      height: 112px;
+      margin: 4px auto 10px;
+      border-radius: 24px;
+      background: radial-gradient(circle, #1E293B 0%, #090D16 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.8rem;
+      overflow: hidden;
+      animation: idleFloat 3.2s ease-in-out infinite;
+    }
+    .sts-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .sts-fighter.hit-shake { animation: hitShake 0.48s ease; }
+    .sts-fighter.lunge-right { animation: lungeRight 0.42s ease; }
+    .sts-fighter.lunge-left { animation: lungeLeft 0.42s ease; }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-14px) rotate(-2deg); filter: brightness(1.7); }
+      45% { transform: translateX(14px) rotate(2deg); }
+      70% { transform: translateX(-8px); }
+    }
+    @keyframes lungeRight {
+      0%, 100% { transform: translateX(0); }
+      45% { transform: translateX(38px) scale(1.05); }
+    }
+    @keyframes lungeLeft {
+      0%, 100% { transform: translateX(0); }
+      45% { transform: translateX(-38px) scale(1.05); }
+    }
+
+    .sts-dmg-popup {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.7rem;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 25;
+      animation: floatUpDmg 1s ease forwards;
+      white-space: nowrap;
+    }
+    .sts-dmg-popup.dmg { background: #DC2626; color: #fff; box-shadow: 0 6px 18px rgba(220,38,38,0.6); }
+    .sts-dmg-popup.block { background: #0284C7; color: #fff; box-shadow: 0 6px 18px rgba(2,132,199,0.6); }
+    @keyframes floatUpDmg {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+
+    .sts-hp-wrap {
+      background: #090D16;
+      border-radius: 999px;
+      height: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      position: relative;
+      margin-top: 8px;
+    }
+    .sts-hp-fill {
+      height: 100%;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    .sts-hp-fill.hero { background: linear-gradient(90deg, #059669, #34D399); }
+    .sts-hp-fill.enemy { background: linear-gradient(90deg, #BE123C, #FB7185); }
+    .sts-hp-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+
+    .sts-intent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1.5px solid #FDA4AF;
+      color: #FFE4E6;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .sts-taunt {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #CBD5E1;
+      background: rgba(9, 13, 22, 0.65);
+      padding: 7px 10px;
+      border-radius: 10px;
+      border-left: 3px solid #F43F5E;
+    }
+
+    /* ORTA RÜNLÜ KOMBO ALTARI */
+    .sts-altar {
+      background: rgba(15, 23, 42, 0.76);
+      border: 2px dashed rgba(148, 163, 184, 0.38);
+      border-radius: 24px;
+      padding: 18px;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+    .sts-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+      min-height: 90px;
+    }
+    .sts-slot-filled {
+      min-width: 112px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1E293B, #334155);
+      border: 2px solid #38BDF8;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+      animation: cardPop 0.22s ease;
+      transition: transform 0.18s;
+    }
+    .sts-slot-filled:hover {
+      transform: translateY(-4px);
+      border-color: #FB7185;
+    }
+    @keyframes cardPop {
+      from { transform: scale(0.8) translateY(18px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .sts-slot-num {
+      position: absolute;
+      top: -9px;
+      left: -9px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 2px solid #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sts-slot-empty {
+      width: 104px;
+      height: 80px;
+      border-radius: 14px;
+      border: 2px dashed rgba(148, 163, 184, 0.35);
+      background: rgba(9, 13, 22, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    /* SLAY THE SPIRE YELPAZE KART ELİ */
+    .sts-hand-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sts-deck-pile {
+      width: 74px;
+      height: 92px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94A3B8;
+      flex-shrink: 0;
+    }
+    @media (max-width: 820px) {
+      .sts-deck-pile { display: none; }
+    }
+
+    .sts-hand-row {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 4px 4px;
+    }
+
+    .sts-card {
+      width: 156px;
+      min-height: 212px;
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      text-align: center;
+      transition: transform 0.24s cubic-bezier(.34,1.56,.64,1), box-shadow 0.24s ease, border-color 0.2s ease;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+    .sts-card.type-attack {
+      background: linear-gradient(165deg, #3B121E 0%, #180910 100%);
+      border: 2.5px solid #F43F5E;
+    }
+    .sts-card.type-skill {
+      background: linear-gradient(165deg, #102A43 0%, #0A1929 100%);
+      border: 2.5px solid #38BDF8;
+    }
+    .sts-card.type-power {
+      background: linear-gradient(165deg, #3B280C 0%, #1C1306 100%);
+      border: 2.5px solid #FBBF24;
+    }
+    .sts-card:hover {
+      transform: translateY(-20px) scale(1.07) rotate(0deg) !important;
+      border-color: #FEF08A;
+      box-shadow: 0 20px 38px rgba(250, 204, 21, 0.35);
+      z-index: 20;
+    }
+    .sts-card.picked {
+      opacity: 0.28;
+      transform: translateY(8px) scale(0.93) !important;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    .sts-energy-orb {
+      position: absolute;
+      top: -11px;
+      left: -11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FDE047, #D97706);
+      border: 2px solid #FEF9C3;
+      color: #451A03;
+      font-weight: 900;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .sts-card-header {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.69rem;
+      font-weight: 900;
+      color: #FDE68A;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sts-card-art {
+      width: 46px;
+      height: 46px;
+      margin: 6px auto 2px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+    .sts-card-word {
+      margin: auto 0;
+      padding: 6px 4px;
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .sts-card-foot {
+      font-size: 0.71rem;
+      color: #CBD5E1;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 6px;
+      font-weight: 700;
+    }
+
+    .sts-log-box {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 12px;
+      line-height: 1.4;
+      max-width: 540px;
+    }
+    .sts-log-box.ok { background: rgba(16, 185, 129, 0.2); color: #A7F3D0; border: 1px solid #10B981; }
+    .sts-log-box.err { background: rgba(239, 68, 68, 0.22); color: #FECACA; border: 1px solid #EF4444; }
+
+    /* KAMP ATEŞİ / ÖDÜL KARTLARI */
+    .campfire-choice {
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      border-radius: 18px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: 0.22s;
+      color: #fff;
+      text-align: center;
+    }
+    .campfire-choice:hover {
+      transform: translateY(-6px);
+      border-color: #FACC15;
+      background: rgba(51, 65, 85, 0.95);
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+<div class="sts-topbar">
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <a href="../index.html" class="navbar-brand" style="color:#fff; font-size:1.08rem;">
+      <span class="logo-icon">📚</span> DüzgünÖğretmenlik
+    </a>
+    <span style="opacity:0.25;">|</span>
+    <strong id="gameTitle" style="font-size:0.96rem; color:#FDE68A;">⚔️ Kart Arenası</strong>
+    <div class="sts-relic-bar" id="relicBar"></div>
+  </div>
+
+  <div class="sts-map-track" id="levelTrackBar"></div>
+
+  <div style="display:flex; align-items:center; gap:8px;">
+    <button class="btn btn-outline btn-sm sound-toggle-btn" style="color:#fff; border-color:rgba(255,255,255,0.28);" onclick="SoundEffects.toggleMute()">🔊 Ses Açık</button>
+    <a id="editLink" href="#" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.28);">✏️ Düzenle</a>
+    <a href="../index.html" class="btn btn-primary btn-sm" style="background:#E11D48;">← Çıkış</a>
+  </div>
+</div>
+
+<div class="ka-arena" id="arenaRoot">
+  <div class="text-center" style="padding:80px 20px;">
+    <div style="font-size:3.5rem;">⏳</div>
+    <h2>Kart Arenası Hazırlanıyor...</h2>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/app.js?v=20261128_2"></script>
+<script>
+  let activity = null;
+  let levelIdx = 0;
+  let roundIdx = 0;
+
+  let playerMaxHp = 100;
+  let playerHp = 100;
+  let playerShield = 0;
+  let bonusDamage = 0;
+  let startingShieldBonus = 0;
+  let relics = [];
+
+  let enemyMaxHp = 100;
+  let enemyHp = 100;
+
+  let handCards = [];
+  let selectedCardIds = [];
+  let showHint = false;
+  let showCardTags = false;
+  let battleLog = null;
+  let floatingHeroPopup = null;
+  let floatingEnemyPopup = null;
+  let isAnimatingTurn = false;
+
+  let totalCorrectHands = 0;
+  let totalMistakes = 0;
+
+  function playSlashSound() {
+    if (typeof SoundEffects === 'undefined' || SoundEffects.isMuted()) return;
+    SoundEffects.playTone(180, 'sawtooth', 0.08, 0, 0.16);
+    SoundEffects.playTone(540, 'triangle', 0.14, 0.05, 0.18);
+    SoundEffects.playTone(760, 'sine', 0.2, 0.12, 0.15);
+  }
+
+  function init() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const code = params.get('code');
+
+    if (!AuthStore.isLoggedIn() && ((id && ActivityStore.isSeedId(id)) || (code && ActivityStore.isSeedCode(code)))) {
+      document.getElementById('arenaRoot').innerHTML = `
+        <div class="card text-center" style="max-width:520px; margin:48px auto; padding:36px 28px; color:var(--text);">
+          <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+          <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px;">Üyelere Özel Örnek Ders</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.55; margin-bottom:22px;">
+            Siteye üye olmayan kullanıcılar örnek derslerden yararlanamazlar. Örnek dersleri incelemek ve uygulamak için lütfen giriş yapın veya ücretsiz üye olun.
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="login.html" class="btn btn-primary">🔐 Giriş Yap</a>
+            <a href="login.html?mode=register" class="btn btn-outline">✨ Ücretsiz Üye Ol</a>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (id) activity = ActivityStore.getById(id);
+    else if (code) activity = ActivityStore.findByCode(code);
+
+    if (!activity && typeof SupabaseService !== 'undefined' && SupabaseService.isPendingEtkinlikLoad()) {
+      return;
+    }
+
+    if (!activity || !Array.isArray(activity.levels) || activity.levels.length === 0) {
+      document.getElementById('arenaRoot').innerHTML = `
+        <div class="card text-center" style="max-width:480px; margin:48px auto; padding:36px 28px; color:var(--text);">
+          <div style="font-size:3rem; margin-bottom:12px;">😕</div>
+          <h3>Kart Arenası etkinliği bulunamadı</h3>
+          <p style="color:var(--text-muted); margin:8px 0 18px;">Lütfen geçerli bir sınıf kodu veya bağlantı kullanın.</p>
+          <a href="../index.html" class="btn btn-primary">Ana Sayfaya Dön</a>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('gameTitle').textContent = '⚔️ ' + (activity.title || 'Kart Arenası');
+    const editLink = document.getElementById('editLink');
+    if (editLink) {
+      editLink.href = `editor-kartarenasi.html?id=${activity.id}`;
+      if (!AuthStore.isLoggedIn()) editLink.style.display = 'none';
+    }
+
+    activity.playCount = (activity.playCount || 0) + 1;
+    ActivityStore.save(activity);
+
+    renderSpireIntroScreen();
+  }
+
+  function renderSpireIntroScreen() {
+    const levels = activity.levels || [];
+    const mapCards = levels.map((lvl, i) => `
+      <div style="background:rgba(15,23,42,0.8); border:1.5px solid rgba(244,63,94,0.45); border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px; text-align:left;">
+        <div style="font-size:2rem;">${escHtml(lvl.enemyAvatar || '👹')}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:0.72rem; font-weight:900; color:#FDA4AF; text-transform:uppercase;">${i + 1}. Kat</div>
+          <div style="font-weight:900; font-size:0.98rem; color:#fff;">${escHtml(lvl.enemyName || 'Düşman')}</div>
+          <div style="font-size:0.76rem; color:#94A3B8;">❤️ ${lvl.enemyHp || 100} HP · 🃏 ${(lvl.rounds || []).length} El Kuralı</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('arenaRoot').innerHTML = `
+      <div class="card text-center" style="max-width:680px; margin:24px auto; padding:34px 28px; background:rgba(30,41,59,0.92); color:#fff; border:2px solid #F43F5E; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+        <div style="font-size:3.4rem; margin-bottom:6px;">⚔️🃏</div>
+        <div style="font-size:0.78rem; font-weight:900; color:#FDE68A; letter-spacing:2px; text-transform:uppercase;">KULE TIRMANIŞI BAŞLIYOR</div>
+        <h1 style="font-size:1.95rem; font-weight:900; margin:6px 0 8px;">${escHtml(activity.title || 'Kart Arenası')}</h1>
+        <p style="color:#CBD5E1; font-size:0.95rem; max-width:540px; margin:0 auto 20px; line-height:1.55;">
+          ${escHtml(activity.description || 'Her elde değişen Türkçe kuralına göre elinizdeki 5-6 karttan doğru komboyu oluşturup düşmanları alt edin!')}
+        </p>
+
+        <div class="grid-2" style="gap:10px; margin-bottom:24px;">
+          ${mapCards}
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg" style="background:linear-gradient(135deg,#E11D48,#BE123C); font-weight:900; padding:14px 36px; box-shadow:0 8px 24px rgba(225,29,72,0.45);" onclick="startNewRun()">
+          ⚔️ Kuleye Gir ve Savaşı Başlat!
+        </button>
+      </div>
+    `;
+  }
+
+  function startNewRun() {
+    playerMaxHp = Math.max(30, Number(activity.settings?.playerMaxHp || 100));
+    playerHp = playerMaxHp;
+    playerShield = 0;
+    bonusDamage = 0;
+    startingShieldBonus = 0;
+    relics = [{ icon: '📘', name: 'Dil Muhafızı Kitabı' }];
+    levelIdx = 0;
+    roundIdx = 0;
+    totalCorrectHands = 0;
+    totalMistakes = 0;
+    SoundEffects.click();
+    loadLevel(0);
+  }
+
+  function updateTopBars() {
+    const levels = activity.levels || [];
+    document.getElementById('levelTrackBar').innerHTML = levels.map((lvl, i) => {
+      const cls = i < levelIdx ? 'done' : (i === levelIdx ? 'active' : '');
+      return `
+        <span class="sts-map-step ${cls}">
+          <span>${i < levelIdx ? '✔' : escHtml(lvl.enemyAvatar || '👹')}</span>
+          <span>${i + 1}. ${escHtml(lvl.enemyName || 'Bölüm')}</span>
+        </span>
+      `;
+    }).join('<span style="color:#475569; font-weight:900;">→</span>');
+
+    document.getElementById('relicBar').innerHTML = relics.map(r => `
+      <span class="sts-relic-pill" title="${escHtml(r.desc || r.name)}">${r.icon} ${escHtml(r.name)}</span>
+    `).join('');
+  }
+
+  function loadLevel(lIdx) {
+    levelIdx = lIdx;
+    roundIdx = 0;
+    const lvl = activity.levels[levelIdx];
+    if (!lvl) {
+      renderVictoryScreen();
+      return;
+    }
+    enemyMaxHp = Math.max(20, Number(lvl.enemyHp || 100));
+    enemyHp = enemyMaxHp;
+    playerShield = startingShieldBonus;
+    floatingHeroPopup = null;
+    floatingEnemyPopup = null;
+    battleLog = {
+      type: 'ok',
+      text: `⚔️ ${lvl.enemyName || 'Düşman'} belirdi! Üstteki kurala uygun kartları sırayla seçip saldırın.`
+    };
+    loadRound(0);
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function getExpectedStepOrders(round) {
+    const correctCards = (round?.cards || []).filter(c => c.isCorrect);
+    if (round?.ordered !== false) {
+      const uniqueOrders = Array.from(new Set(correctCards.map((c, idx) => Number(c.order || (idx + 1))))).sort((a, b) => a - b);
+      return uniqueOrders.length ? uniqueOrders : [1];
+    }
+    return correctCards.map((_, i) => i + 1);
+  }
+
+  function loadRound(rIdx) {
+    const lvl = activity.levels[levelIdx];
+    if (!lvl) return;
+    const rounds = lvl.rounds || [];
+    roundIdx = rIdx % Math.max(1, rounds.length);
+    const round = rounds[roundIdx];
+    selectedCardIds = [];
+    showHint = false;
+    isAnimatingTurn = false;
+    handCards = shuffleArray((round?.cards || []).map(c => ({ ...c })));
+    renderArena();
+  }
+
+  function renderArena() {
+    updateTopBars();
+    const lvl = activity.levels[levelIdx];
+    const rounds = lvl?.rounds || [];
+    const round = rounds[roundIdx];
+    if (!lvl || !round) return;
+
+    const stepOrders = getExpectedStepOrders(round);
+    const slotCount = Math.max(1, stepOrders.length);
+    const effectiveDmg = Math.max(10, Number(round.damage || 45)) + bonusDamage;
+
+    const slotsHtml = [];
+    for (let i = 0; i < slotCount; i++) {
+      const pickedId = selectedCardIds[i];
+      const pickedCard = pickedId ? handCards.find(c => c.id === pickedId) : null;
+      if (pickedCard) {
+        slotsHtml.push(`
+          <div class="sts-slot-filled" onclick="unselectCard('${pickedCard.id}')" title="Geri almak için tıklayın">
+            <span class="sts-slot-num">${i + 1}</span>
+            <div style="font-size:1.08rem; font-weight:900;">${escHtml(pickedCard.text)}</div>
+            ${showCardTags && pickedCard.tag ? `<div style="font-size:0.68rem; color:#BAE6FD; margin-top:2px;">${escHtml(pickedCard.tag)}</div>` : ''}
+          </div>
+        `);
+      } else {
+        slotsHtml.push(`
+          <div class="sts-slot-empty">
+            <span style="font-size:1rem; opacity:0.5;">🃏</span>
+            <span>${i + 1}. Parça</span>
+          </div>
+        `);
+      }
+      if (i < slotCount - 1) {
+        slotsHtml.push(`<span style="font-size:1.25rem; font-weight:900; color:#F59E0B;">+</span>`);
+      }
+    }
+
+    const liveComboPreview = selectedCardIds
+      .map(id => handCards.find(c => c.id === id)?.text)
+      .filter(Boolean)
+      .join(' + ');
+
+    const heroHpPct = Math.max(0, Math.min(100, Math.round((playerHp / playerMaxHp) * 100)));
+    const enemyHpPct = Math.max(0, Math.min(100, Math.round((enemyHp / enemyMaxHp) * 100)));
+    const fallbackEnemySvg = (typeof buildKartEnemySvgDataUrl === 'function' && lvl.enemyPreset)
+      ? buildKartEnemySvgDataUrl(lvl.enemyPreset)
+      : '';
+    const enemyArtSrc = lvl.enemyImage || fallbackEnemySvg;
+
+    document.getElementById('arenaRoot').innerHTML = `
+      <!-- ÜST KURAL PARŞÖMENİ -->
+      <div class="sts-rule-banner">
+        <div style="flex:1; min-width:240px;">
+          <span class="sts-rule-tag">📜 ${levelIdx + 1}. BÖLÜM · ${roundIdx + 1}/${rounds.length} ELİ GEÇME KURALI</span>
+          <div class="sts-rule-title">🎯 ${escHtml(round.rule || 'Kurala uygun kartları sırasıyla dizin')}</div>
+          ${showHint && round.hint ? `<div style="margin-top:6px; font-size:0.86rem; font-weight:800; color:#78350F; background:rgba(255,255,255,0.68); padding:6px 10px; border-radius:8px;">💡 İpucu: ${escHtml(round.hint)}</div>` : ''}
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          ${round.hint ? `<button type="button" class="btn btn-sm" style="background:#78350F; color:#FEF3C7; font-weight:800;" onclick="toggleHint()">💡 ${showHint ? 'İpucunu Gizle' : 'İpucu'}</button>` : ''}
+          <button type="button" class="btn btn-sm" style="background:rgba(120,53,15,0.14); color:#78350F; border:1.5px solid #B45309; font-weight:800;" onclick="toggleCardTags()">
+            🏷️ ${showCardTags ? 'Kart İpuçlarını Gizle' : 'Kart Türlerini Göster'}
+          </button>
+        </div>
+      </div>
+
+      <!-- SAVAŞ SAHNESİ -->
+      <div class="sts-battlefield">
+
+        <!-- SOL: KAHRAMAN -->
+        <div class="sts-fighter hero" id="heroFighterCard">
+          ${floatingHeroPopup ? `<div class="sts-dmg-popup ${floatingHeroPopup.cls}">${escHtml(floatingHeroPopup.text)}</div>` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-size:0.72rem; font-weight:900; color:#38BDF8; letter-spacing:0.8px;">🛡️ DİL MUHAFIZI</span>
+            <span style="background:rgba(250,204,21,0.18); border:1px solid #FACC15; color:#FDE047; font-size:0.72rem; font-weight:900; padding:2px 8px; border-radius:999px;">
+              ⚡ ${slotCount - selectedCardIds.length}/${slotCount} Hamle
+            </span>
+          </div>
+          <div class="sts-portrait">🧙‍♂️</div>
+          <div style="font-size:1.08rem; font-weight:900;">Türkçe Kahramanı</div>
+          <div style="font-size:0.8rem; color:#BAE6FD; font-weight:800; margin-top:3px;">
+            🛡️ Kalkan: ${playerShield} ${bonusDamage > 0 ? `· ⚔️ +${bonusDamage} Güç` : ''}
+          </div>
+          <div class="sts-hp-wrap">
+            <div class="sts-hp-fill hero" style="width:${heroHpPct}%;"></div>
+            <div class="sts-hp-label">❤️ ${playerHp} / ${playerMaxHp} HP</div>
+          </div>
+        </div>
+
+        <!-- ORTA: KOMBO MASASI -->
+        <div class="sts-altar">
+          <div>
+            <div style="font-size:0.78rem; font-weight:900; color:#38BDF8; text-transform:uppercase; letter-spacing:1px;">
+              ⚡ KART KOMBO MASASI (${selectedCardIds.length} / ${slotCount})
+            </div>
+            <div style="font-size:0.8rem; color:#94A3B8; margin-top:2px;">
+              ${liveComboPreview ? `<strong style="color:#FDE68A;">Seçilen: ${escHtml(liveComboPreview)}</strong>` : 'Elinizdeki kartlara tıklayarak (veya 1-6 tuşlarıyla) komboyu dizin.'}
+            </div>
+          </div>
+
+          <div class="sts-slots">
+            ${slotsHtml.join('')}
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px; width:100%;">
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" style="color:#CBD5E1; border-color:#475569;"
+                onclick="clearSelectedCards()" ${selectedCardIds.length === 0 || isAnimatingTurn ? 'disabled' : ''}>
+                ↺ Kartları Geri Al
+              </button>
+              <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#E11D48,#BE123C); font-weight:900; padding:10px 26px; box-shadow:0 6px 20px rgba(225,29,72,0.45);"
+                onclick="playAttackTurn()" ${selectedCardIds.length !== slotCount || isAnimatingTurn ? 'disabled' : ''}>
+                ⚔️ Komboyu Oyna &amp; Saldır! (${effectiveDmg} Hasar)
+              </button>
+            </div>
+            ${battleLog ? `<div class="sts-log-box ${battleLog.type}">${escHtml(battleLog.text)}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- SAĞ: DÜŞMAN -->
+        <div class="sts-fighter enemy" id="enemyFighterCard">
+          ${floatingEnemyPopup ? `<div class="sts-dmg-popup ${floatingEnemyPopup.cls}">${escHtml(floatingEnemyPopup.text)}</div>` : ''}
+          <div class="sts-intent" title="Yanlış kombinasyon yaparsanız düşmanın vuracağı hasar">
+            🗡️ Niyet: ${lvl.enemyAttack || 20} Saldırı
+          </div>
+          <div class="sts-portrait">
+            ${enemyArtSrc ? `<img src="${escHtml(enemyArtSrc)}" alt="${escHtml(lvl.enemyName)}" />` : escHtml(lvl.enemyAvatar || '👹')}
+          </div>
+          <div style="font-size:1.15rem; font-weight:900; color:#FDA4AF;">${escHtml(lvl.enemyName || 'Düşman')}</div>
+          <div style="font-size:0.75rem; color:#94A3B8; font-weight:700;">${escHtml(lvl.enemyTitle || `${levelIdx + 1}. Kat Muhafızı`)}</div>
+          <div class="sts-hp-wrap">
+            <div class="sts-hp-fill enemy" style="width:${enemyHpPct}%;"></div>
+            <div class="sts-hp-label">❤️ ${enemyHp} / ${enemyMaxHp} HP</div>
+          </div>
+          ${lvl.enemyTaunt ? `<div class="sts-taunt">"${escHtml(lvl.enemyTaunt)}"</div>` : ''}
+        </div>
+
+      </div>
+
+      <!-- ALT: YELPAZE KART ELİ VE DESTE GÖSTERGELERİ -->
+      <div class="sts-hand-footer">
+        <div class="sts-deck-pile" title="Bölümde kalan el sayısı">
+          <div style="font-size:1.3rem;">🎴</div>
+          <div>${Math.max(0, rounds.length - roundIdx - 1)} El</div>
+          <div style="font-size:0.65rem; opacity:0.7;">Deste</div>
+        </div>
+
+        <div style="flex:1; min-width:0;">
+          <div style="text-align:center; font-size:0.78rem; font-weight:800; color:#94A3B8; margin-bottom:2px;">
+            🃏 ELİNİZDEKİ KARTLAR (${handCards.length} Kart) — Kurala uyanları sırayla seçin:
+          </div>
+          <div class="sts-hand-row">
+            ${handCards.map((c, idx) => {
+              const isPicked = selectedCardIds.includes(c.id);
+              const pickedOrder = selectedCardIds.indexOf(c.id) + 1;
+              const mid = (handCards.length - 1) / 2;
+              const angle = (idx - mid) * 2.6;
+              const yOffset = Math.abs(idx - mid) * 3;
+              const cType = c.cardType || (c.isCorrect ? 'attack' : 'skill');
+              const cIcon = cType === 'power' ? '✨' : (cType === 'skill' ? '🛡️' : '⚔️');
+              return `
+                <div class="sts-card type-${escHtml(cType)} ${isPicked ? 'picked' : ''}"
+                  style="transform: rotate(${angle}deg) translateY(${yOffset}px);"
+                  onclick="selectHandCard('${c.id}', ${slotCount})">
+                  <div class="sts-energy-orb">${isPicked ? '✔' : (idx + 1)}</div>
+                  <div class="sts-card-header">${showCardTags ? escHtml(c.tag || 'Kart') : 'Arena Kartı'}</div>
+                  <div class="sts-card-art">${cIcon}</div>
+                  <div class="sts-card-word">${escHtml(c.text)}</div>
+                  <div class="sts-card-foot">
+                    ${isPicked ? `${pickedOrder}. sırada masada` : `Tuş [${idx + 1}] · Seç`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="sts-deck-pile" title="Bu maçta tamamlanan eller">
+          <div style="font-size:1.3rem;">♻️</div>
+          <div>${totalCorrectHands}</div>
+          <div style="font-size:0.65rem; opacity:0.7;">Oynanan</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectHandCard(cardId, maxSlots) {
+    if (isAnimatingTurn) return;
+    if (selectedCardIds.includes(cardId)) return;
+    if (selectedCardIds.length >= maxSlots) {
+      showToast(`Bu kural için ${maxSlots} kart seçmelisiniz.`, 'warning');
+      return;
+    }
+    floatingHeroPopup = null;
+    floatingEnemyPopup = null;
+    selectedCardIds.push(cardId);
+    SoundEffects.flip();
+    renderArena();
+  }
+
+  function unselectCard(cardId) {
+    if (isAnimatingTurn) return;
+    floatingHeroPopup = null;
+    floatingEnemyPopup = null;
+    selectedCardIds = selectedCardIds.filter(id => id !== cardId);
+    SoundEffects.click();
+    renderArena();
+  }
+
+  function clearSelectedCards() {
+    if (isAnimatingTurn) return;
+    selectedCardIds = [];
+    SoundEffects.click();
+    renderArena();
+  }
+
+  function toggleHint() {
+    showHint = !showHint;
+    SoundEffects.click();
+    renderArena();
+  }
+
+  function toggleCardTags() {
+    showCardTags = !showCardTags;
+    SoundEffects.click();
+    renderArena();
+  }
+
+  function playAttackTurn() {
+    if (isAnimatingTurn) return;
+    const lvl = activity.levels[levelIdx];
+    const rounds = lvl?.rounds || [];
+    const round = rounds[roundIdx];
+    if (!lvl || !round) return;
+
+    const expectedOrders = getExpectedStepOrders(round);
+    const pickedCards = selectedCardIds.map(id => handCards.find(c => c.id === id)).filter(Boolean);
+    if (pickedCards.length !== expectedOrders.length) return;
+
+    let isWin = false;
+    if (round.ordered !== false) {
+      isWin = pickedCards.every((pc, i) => pc.isCorrect && Number(pc.order || (i + 1)) === Number(expectedOrders[i]));
+    } else {
+      isWin = pickedCards.every(pc => pc.isCorrect);
+    }
+
+    isAnimatingTurn = true;
+
+    if (isWin) {
+      totalCorrectHands++;
+      const dmg = Math.max(10, Number(round.damage || Math.ceil(enemyMaxHp / Math.max(1, rounds.length)))) + bonusDamage;
+      const shieldGain = Math.max(0, Number(round.shield ?? 15));
+      playerShield += shieldGain;
+
+      const isLastRoundOfLevel = (roundIdx + 1) >= rounds.length;
+      enemyHp = isLastRoundOfLevel ? 0 : Math.max(0, enemyHp - dmg);
+
+      floatingEnemyPopup = { cls: 'dmg', text: `-${dmg} 💥` };
+      floatingHeroPopup = shieldGain > 0 ? { cls: 'block', text: `+${shieldGain} 🛡️` } : null;
+
+      const comboJoined = round.resultText || pickedCards.map(c => c.text).join(' + ');
+      const extraExp = round.explanation ? ` — ${round.explanation}` : '';
+      battleLog = {
+        type: 'ok',
+        text: `🔥 KUSURSUZ HAMLE: "${comboJoined}"! Düşmana ${dmg} Hasar verildi!${extraExp}`
+      };
+
+      renderArena();
+      playSlashSound();
+      document.getElementById('heroFighterCard')?.classList.add('lunge-right');
+      document.getElementById('enemyFighterCard')?.classList.add('hit-shake');
+
+      setTimeout(() => {
+        floatingHeroPopup = null;
+        floatingEnemyPopup = null;
+        isAnimatingTurn = false;
+        if (enemyHp <= 0) {
+          SoundEffects.win();
+          launchConfetti();
+          if (levelIdx + 1 < activity.levels.length) {
+            if (activity.settings?.enableCampfire !== false) {
+              renderCampfireScreen(lvl, comboJoined);
+            } else {
+              loadLevel(levelIdx + 1);
+            }
+          } else {
+            renderVictoryScreen();
+          }
+        } else {
+          loadRound(roundIdx + 1);
+        }
+      }, 1150);
+    } else {
+      totalMistakes++;
+      const rawAtk = Math.max(5, Number(lvl.enemyAttack || 20));
+      const blocked = Math.min(playerShield, rawAtk);
+      const netDmg = rawAtk - blocked;
+      playerShield = Math.max(0, playerShield - blocked);
+      playerHp = Math.max(0, playerHp - netDmg);
+
+      floatingHeroPopup = netDmg > 0
+        ? { cls: 'dmg', text: `-${netDmg} 💔` }
+        : { cls: 'block', text: `Engellendi! 🛡️` };
+      floatingEnemyPopup = null;
+
+      battleLog = {
+        type: 'err',
+        text: `💥 Kurala Uymayan Dizilim! ${lvl.enemyName} saldırdı: ${netDmg} Hasar aldınız${blocked > 0 ? ` (${blocked} hasar kalkanla tutuldu)` : ''}. Kartları tekrar dizin!`
+      };
+
+      renderArena();
+      SoundEffects.wrong();
+      document.getElementById('enemyFighterCard')?.classList.add('lunge-left');
+      document.getElementById('heroFighterCard')?.classList.add('hit-shake');
+
+      setTimeout(() => {
+        floatingHeroPopup = null;
+        isAnimatingTurn = false;
+        if (playerHp <= 0) {
+          renderDefeatScreen(lvl);
+        } else {
+          selectedCardIds = [];
+          renderArena();
+        }
+      }, 950);
+    }
+  }
+
+  function renderCampfireScreen(clearedLevel, lastCombo) {
+    updateTopBars();
+    const nextLevel = activity.levels[levelIdx + 1];
+    document.getElementById('arenaRoot').innerHTML = `
+      <div class="card text-center" style="max-width:740px; margin:24px auto; padding:34px 26px; background:rgba(15,23,42,0.92); color:#fff; border:2px solid #F59E0B;">
+        <div style="font-size:3.2rem; margin-bottom:6px;">🔥</div>
+        <div style="font-size:0.78rem; font-weight:900; color:#FDE68A; letter-spacing:1.5px; text-transform:uppercase;">
+          ${levelIdx + 1}. BÖLÜM TEMİZLENDİ · DİNLENME KAMPI
+        </div>
+        <h2 style="font-size:1.65rem; font-weight:900; margin:6px 0 8px;">
+          ${escHtml(clearedLevel.enemyName)} Mağlup Edildi!
+        </h2>
+        <p style="color:#CBD5E1; font-size:0.92rem; margin-bottom:22px;">
+          Son Kombo: <strong style="color:#6EE7B7;">${escHtml(lastCombo)}</strong> · Sıradaki Kat: <strong>${escHtml(nextLevel.enemyAvatar || '👹')} ${escHtml(nextLevel.enemyName)}</strong><br/>
+          Sonraki savaşa geçmeden önce kamp ateşinde bir güçlendirme seçin:
+        </p>
+
+        <div class="grid-3" style="gap:14px; text-align:center;">
+          <div class="campfire-choice" onclick="applyCampfireReward('heal')">
+            <div style="font-size:2.4rem; margin-bottom:8px;">❤️‍🔥</div>
+            <div style="font-weight:900; font-size:1rem; color:#6EE7B7;">Kamp Ateşinde Dinlen</div>
+            <div style="font-size:0.82rem; color:#CBD5E1; margin-top:6px;">+25 Can (HP) yeniler. (Mevcut: ${playerHp}/${playerMaxHp})</div>
+          </div>
+          <div class="campfire-choice" onclick="applyCampfireReward('shield')">
+            <div style="font-size:2.4rem; margin-bottom:8px;">🛡️</div>
+            <div style="font-weight:900; font-size:1rem; color:#BAE6FD;">Bilgelik Zırhı Tılsımı</div>
+            <div style="font-size:0.82rem; color:#CBD5E1; margin-top:6px;">Bundan sonraki her bölüme +20 Kalkan ile başlarsınız.</div>
+          </div>
+          <div class="campfire-choice" onclick="applyCampfireReward('power')">
+            <div style="font-size:2.4rem; margin-bottom:8px;">⚔️</div>
+            <div style="font-weight:900; font-size:1rem; color:#FDE68A;">Keskin Kalem Tılsımı</div>
+            <div style="font-size:0.82rem; color:#CBD5E1; margin-top:6px;">Tüm doğru kart kombolarınız kalıcı olarak +15 fazla hasar vurur.</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function applyCampfireReward(choice) {
+    if (choice === 'heal') {
+      playerHp = Math.min(playerMaxHp, playerHp + 25);
+      showToast('Kamp ateşinde dinlendiniz: +25 Can yenilendi!', 'success');
+    } else if (choice === 'shield') {
+      startingShieldBonus += 20;
+      relics.push({ icon: '🛡️', name: 'Bilgelik Zırhı (+20 Kalkan)' });
+      showToast('Bilgelik Zırhı Tılsımı kazanıldı!', 'success');
+    } else if (choice === 'power') {
+      bonusDamage += 15;
+      relics.push({ icon: '⚔️', name: 'Keskin Kalem (+15 Hasar)' });
+      showToast('Keskin Kalem Tılsımı kazanıldı!', 'success');
+    }
+    SoundEffects.correct();
+    loadLevel(levelIdx + 1);
+  }
+
+  function renderVictoryScreen() {
+    levelIdx = activity.levels.length;
+    updateTopBars();
+    const isTeacher = AuthStore.isLoggedIn();
+    const students = isTeacher ? StudentStore.getAll() : [];
+    const studentRewardHtml = isTeacher ? `
+      <div style="background:rgba(255,255,255,0.06); border:1px dashed rgba(251,191,36,0.5); border-radius:14px; padding:14px; margin-bottom:20px; text-align:left;">
+        <div style="font-size:0.86rem; font-weight:900; color:#FDE68A; margin-bottom:8px;">👥 Sınıfım Modülü: Başarılı Öğrenciye Puan Ver</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="arenaStudentSelect" class="form-control" style="flex:1; min-width:180px;">
+            <option value="">-- Öğrenci Seçin --</option>
+            ${students.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.name)} (${escHtml(s.className)})</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" style="background:#10B981;" onclick="awardArenaStudent()">🏅 +25 Puan İşle</button>
+        </div>
+      </div>
+    ` : '';
+
+    document.getElementById('arenaRoot').innerHTML = `
+      <div class="card text-center" style="max-width:620px; margin:24px auto; padding:38px 30px; background:rgba(30,41,59,0.95); color:#fff; border:3px solid #F59E0B;">
+        <div style="font-size:4rem; margin-bottom:8px;">👑</div>
+        <div style="font-size:0.82rem; font-weight:900; color:#FDE68A; letter-spacing:1.5px; text-transform:uppercase;">
+          KULE FETHEDİLDİ · KART ARENASI ŞAMPİYONU!
+        </div>
+        <h1 style="font-size:1.95rem; font-weight:900; margin:6px 0 10px;">Tüm Düşmanları Alt Ettiniz!</h1>
+        <p style="color:#CBD5E1; font-size:0.94rem; margin-bottom:22px;">
+          Her elde değişen dil kurallarını doğru kart dizilimleriyle çözerek kulenin zirvesine ulaştınız!
+        </p>
+        <div class="grid-3" style="gap:12px; margin-bottom:22px;">
+          <div style="background:rgba(16,185,129,0.15); border:1px solid #10B981; border-radius:12px; padding:12px;">
+            <div style="font-size:1.55rem; font-weight:900; color:#6EE7B7;">${activity.levels.length}</div>
+            <div style="font-size:0.76rem; color:#A7F3D0;">Geçilen Bölüm</div>
+          </div>
+          <div style="background:rgba(56,189,248,0.15); border:1px solid #38BDF8; border-radius:12px; padding:12px;">
+            <div style="font-size:1.55rem; font-weight:900; color:#BAE6FD;">${totalCorrectHands}</div>
+            <div style="font-size:0.76rem; color:#E0F2FE;">Doğru Kombo</div>
+          </div>
+          <div style="background:rgba(245,158,11,0.15); border:1px solid #F59E0B; border-radius:12px; padding:12px;">
+            <div style="font-size:1.55rem; font-weight:900; color:#FDE68A;">❤️ ${playerHp}</div>
+            <div style="font-size:0.76rem; color:#FEF3C7;">Kalan Can</div>
+          </div>
+        </div>
+        ${studentRewardHtml}
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-lg" style="background:#E11D48;" onclick="startNewRun()">🔄 Kuleye Yeniden Tırman</button>
+          <a href="../index.html" class="btn btn-outline btn-lg" style="color:#fff; border-color:#94A3B8;">🏠 Ana Sayfa</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function awardArenaStudent() {
+    const sel = document.getElementById('arenaStudentSelect');
+    const studentId = sel?.value;
+    if (!studentId) {
+      showToast('Lütfen bir öğrenci seçin.', 'warning');
+      return;
+    }
+    StudentStore.addPoints(studentId, 25, `Kart Arenası Zaferi (${activity.title})`);
+    StudentStore.addNote(studentId, `"${activity.title}" Kart Arenası etkinliğinde tüm bölümleri başarıyla tamamladı.`);
+    SoundEffects.correct();
+    showToast('Öğrenciye +25 puan ve başarı notu işlendi!', 'success');
+  }
+
+  function renderDefeatScreen(lvl) {
+    document.getElementById('arenaRoot').innerHTML = `
+      <div class="card text-center" style="max-width:540px; margin:36px auto; padding:36px 28px; background:rgba(30,41,59,0.95); color:#fff; border:2px solid #EF4444;">
+        <div style="font-size:3.6rem; margin-bottom:10px;">💔</div>
+        <h2 style="font-size:1.75rem; font-weight:900; color:#FCA5A5; margin-bottom:8px;">Kahramanımız Düştü!</h2>
+        <p style="color:#CBD5E1; font-size:0.95rem; margin-bottom:24px;">
+          <strong>${escHtml(lvl?.enemyName || 'Düşman')}</strong> karşısında canınız tükendi. Geçme kuralına dikkat ederek tekrar deneyin!
+        </p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="background:#10B981;" onclick="playerHp = playerMaxHp; loadLevel(${levelIdx});">
+            ⚔️ Bu Bölümü Tekrar Dene
+          </button>
+          <button type="button" class="btn btn-outline" style="color:#fff; border-color:#94A3B8;" onclick="startNewRun()">
+            ↺ 1. Bölümden Başla
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Klavye kısayolları: 1-9 ile kart seçme, Backspace ile son kartı geri alma, Enter ile saldırı
+  document.addEventListener('keydown', e => {
+    if (isAnimatingTurn || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    const lvl = activity?.levels?.[levelIdx];
+    const round = lvl?.rounds?.[roundIdx];
+    if (!round || !handCards.length) return;
+    const slotCount = Math.max(1, getExpectedStepOrders(round).length);
+
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= handCards.length) {
+      const card = handCards[num - 1];
+      if (card && !selectedCardIds.includes(card.id) && selectedCardIds.length < slotCount) {
+        selectHandCard(card.id, slotCount);
+      }
+    } else if (e.key === 'Backspace' && selectedCardIds.length > 0) {
+      e.preventDefault();
+      unselectCard(selectedCardIds[selectedCardIds.length - 1]);
+    } else if (e.key === 'Enter' && selectedCardIds.length === slotCount) {
+      e.preventDefault();
+      playAttackTurn();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

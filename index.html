@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Türkçe öğretimi için interaktif etkinlikler, eğitici kelime oyunları, Parolla, atasözü ve deyim sezdirme çalışmaları, sınıf yönetimi ve akıllı tahta uyumlu dijital ders materyalleri." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261127_1" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261128_2" />
   <style>
     .hero-small {
       background: linear-gradient(135deg, var(--primary) 0%, #0D9488 100%);
@@ -239,6 +239,7 @@
       <select class="form-control" id="typeSelectFilter" style="width:auto; min-width:175px;" onchange="setFilter(this.value)">
         <option value="all">🧩 Tüm Türler</option>
         <option value="sezdirme">🔍 Sezdirme Dersi</option>
+        <option value="kartarenasi">⚔️ Kart Arenası</option>
         <option value="minideneme">📝 Mini Deneme</option>
         <option value="presentation">📊 Sunum</option>
         <option value="blank">✏️ Boşluk Doldurma</option>
@@ -307,6 +308,11 @@
             <div class="ts-name">Parolla</div>
             <div class="ts-desc">A'dan Z'ye harf çarkı maratonu</div>
           </div>
+          <div class="type-select-card" data-type="kartarenasi" onclick="selectType('kartarenasi', this)" style="border-color:#FDA4AF;">
+            <div class="ts-icon">⚔️</div>
+            <div class="ts-name">Kart Arenası</div>
+            <div class="ts-desc">Slay the Spire tarzı kural &amp; kart savaşı</div>
+          </div>
         </div>
       </div>
 
@@ -333,6 +339,16 @@
           <option value="detective_criminal">🔍 Olay Yeri Kanıt Avı</option>
           <option value="detective_soyguncu">🕵️ Dedektiflik Kurgu Şablonu — Örnek Vaka (Soyguncu &amp; Eşkâl)</option>
           <option value="detective_custom">🕵️ Dedektiflik Kurgu Şablonu — Boş Vaka Taslağı</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="newKartArenasiModeWrap" style="margin-bottom:14px; display:none;">
+        <label class="form-label">⚔️ Kart Arenası Başlangıç Kulesi</label>
+        <select class="form-control" id="newKartArenasiMode">
+          <option value="full">🏰 Tam Kule (3 Bölüm: Yapım Eki Golemi + Cümle Ejderhası + Sözcük Büyücüsü)</option>
+          <option value="ek_kok">🗿 Sözcükte Yapı &amp; Ek-Kök Kulesi (Çorap-çı-lar Örnekli)</option>
+          <option value="cumle_ogeleri">🐉 Cümlenin Ögeleri Kulesi</option>
+          <option value="blank">🛡️ Tek Bölümlü Özelleştirilebilir Taslak</option>
         </select>
       </div>
 
@@ -390,7 +406,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/app.js?v=20261127_1"></script>
+<script src="assets/js/app.js?v=20261128_2"></script>
 <script>
   let currentFilter = 'all';
   let currentGradeFilter = 'all';
@@ -400,6 +416,17 @@
 
   // ---- TÜRKİYE YÜZYILI MAARİF MODELİ ŞABLONLARI ----
   const TEMPLATES = [
+    {
+      icon: '⚔️', name: 'Kart Arenası: Ek-Kök Golemi & Cümle Ejderhası', type: 'kartarenasi',
+      grade: '6', theme: 'Dilimizin Zenginliği', outcome: 'DYS.DO.6.1',
+      desc: 'Slay the Spire tarzı kart oyunu: 1. Bölümde Yapım ve Çekim Ekleri, 2. Bölümde Cümlenin Ögeleri kart kombolarıyla düşmanları alt edin',
+      data: {
+        grade: '6', theme: 'Dilimizin Zenginliği', outcome: 'DYS.DO.6.1',
+        title: '⚔️ Kart Arenası: Ek-Kök Golemi ve Cümle Ejderhası',
+        description: 'Her elde değişen kurala göre 5-6 kart arasından doğru dizilimi kurarak düşmanları yenin.',
+        settings: { playerMaxHp: 100, handSize: 6, orderedCheck: true }
+      }
+    },
     {
       icon: '🔍', name: 'Olay Yeri Kanıt Avı', type: 'sezdirme',
       grade: '5', theme: 'Dilimizin Zenginliği', outcome: 'T.D.5.2',
@@ -570,6 +597,17 @@
     if (activity.cards)     activity.cards     = activity.cards.map(c => ({ ...c, id: generateId() }));
     if (activity.slides)    activity.slides    = activity.slides.map(s => ({ ...s, id: generateId() }));
     if (activity.steps)     activity.steps     = activity.steps.map(s => ({ ...s, id: generateId() }));
+    if (activity.levels) {
+      activity.levels = activity.levels.map(l => ({
+        ...l,
+        id: generateId(),
+        rounds: (l.rounds || []).map(r => ({
+          ...r,
+          id: generateId(),
+          cards: (r.cards || []).map(c => ({ ...c, id: generateId() }))
+        }))
+      }));
+    }
     ActivityStore.save(activity);
     closeModal('templateModal');
     showToast('Şablon oluşturuldu! Editöre yönlendiriliyorsunuz...', 'success');
@@ -628,8 +666,9 @@
           <button class="activity-code-badge" onclick="copyCode('${a.code}', event)" title="Sınıf kodunu kopyala">
             🔑 ${a.code}
           </button>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${isTeacher ? `<a href="${editUrl}" class="btn btn-outline btn-sm">Düzenle</a>` : ''}
+            ${isTeacher && !ActivityStore.isSeedActivity(a) ? `<button type="button" class="btn btn-outline btn-sm" style="border-color:#0D9488; color:#0F766E;" onclick="shareFromDashboard('${a.id}')" title="Öğretmen paylaşım havuzuna gönder">📤</button>` : ''}
             <a href="${playUrl}" class="btn btn-primary btn-sm">▶️ Başlat</a>
           </div>
         </div>
@@ -647,7 +686,8 @@
       wheel:        'pages/editor-wheel.html',
       matching:     'pages/editor-matching.html',
       flashcard:    'pages/editor-flashcard.html',
-      parolla:      'pages/editor-parolla.html'
+      parolla:      'pages/editor-parolla.html',
+      kartarenasi:  'pages/editor-kartarenasi.html'
     };
     return `${map[a.type] || 'pages/editor-quiz.html'}?id=${a.id}`;
   }
@@ -662,7 +702,8 @@
       wheel:        'pages/play-wheel.html',
       matching:     'pages/play-matching.html',
       flashcard:    'pages/play-flashcard.html',
-      parolla:      'pages/play-parolla.html'
+      parolla:      'pages/play-parolla.html',
+      kartarenasi:  'pages/play-kartarenasi.html'
     };
     return `${map[a.type] || 'pages/play-quiz.html'}?id=${a.id}`;
   }
@@ -857,6 +898,8 @@
     el.classList.add('selected');
     const modeWrap = document.getElementById('newSezdirmeModeWrap');
     if (modeWrap) modeWrap.style.display = (type === 'sezdirme') ? 'block' : 'none';
+    const kaWrap = document.getElementById('newKartArenasiModeWrap');
+    if (kaWrap) kaWrap.style.display = (type === 'kartarenasi') ? 'block' : 'none';
   }
 
   function createActivity() {
@@ -887,6 +930,10 @@
         } else if (modeSel.value === 'detective_custom') {
           activity.steps = createDetectiveSezdirmeSteps('custom');
         }
+      }
+      const kaModeSel = document.getElementById('newKartArenasiMode');
+      if (selectedType === 'kartarenasi' && kaModeSel && typeof createDefaultKartArenasiLevels === 'function') {
+        activity.levels = createDefaultKartArenasiLevels(kaModeSel.value || 'full');
       }
       ActivityStore.save(activity);
 

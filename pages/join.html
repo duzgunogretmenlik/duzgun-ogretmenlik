@@ -7,8 +7,8 @@
   <title>Etkinliğe Katıl - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261127_1" />
-  <link rel="stylesheet" href="../assets/css/games.css?v=20261127_1" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
+  <link rel="stylesheet" href="../assets/css/games.css?v=20261128_2" />
   <style>
     .join-wrapper {
       min-height: calc(100vh - 64px);
@@ -111,7 +111,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261127_1"></script>
+<script src="../assets/js/app.js?v=20261128_2"></script>
 <script>
   function joinGame() {
     const code = document.getElementById('codeInput').value.trim().toUpperCase();
@@ -149,7 +149,8 @@
       wheel:        `play-wheel.html?id=${activity.id}`,
       matching:     `play-matching.html?id=${activity.id}`,
       flashcard:    `play-flashcard.html?id=${activity.id}`,
-      parolla:      `play-parolla.html?id=${activity.id}`
+      parolla:      `play-parolla.html?id=${activity.id}`,
+      kartarenasi:  `play-kartarenasi.html?id=${activity.id}`
     };
 
     window.location = urls[activity.type] || `play-quiz.html?id=${activity.id}`;
