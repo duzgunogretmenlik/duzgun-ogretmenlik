@@ -2386,22 +2386,22 @@ function buildClueSvgDataUrl(kind) {
 }
 
 const DETECTIVE_CLUE_PRESETS = [
-  { key: 'kirmizi_gomlek', label: 'Kırmızı gömlek', icon: '👕', isClue: true },
-  { key: 'yirtik_ayakkabi', label: 'Yırtık ayakkabı', icon: '👟', isClue: true },
-  { key: 'kirik_gozluk', label: 'Kırık gözlük', icon: '👓', isClue: true },
-  { key: 'camurlu_eldiven', label: 'Çamurlu eldiven', icon: '🧤', isClue: true },
-  { key: 'siyah_sapka', label: 'Siyah şapka', icon: '🎩', isClue: true },
-  { key: 'eski_canta', label: 'Eski çanta', icon: '👜', isClue: true },
-  { key: 'pasli_anahtar', label: 'Paslı anahtar', icon: '🔑', isClue: true },
-  { key: 'burusuk_mektup', label: 'Buruşuk mektup', icon: '📜', isClue: true },
-  { key: 'yesil_atki', label: 'Yeşil atkı', icon: '🧣', isClue: true },
-  { key: 'kirmizi_araba', label: 'Kırmızı araba', icon: '🚗', isClue: true },
-  { key: 'lacivert_maske', label: 'Lacivert maske', icon: '🎭', isClue: true },
-  { key: 'mavi_semsiye', label: 'Mavi şemsiye', icon: '☂️', isClue: false },
-  { key: 'temiz_fincan', label: 'Temiz fincan', icon: '☕', isClue: false },
-  { key: 'yeni_saat', label: 'Yeni saat', icon: '⌚', isClue: false },
-  { key: 'sari_kalem', label: 'Sarı kalem', icon: '✏️', isClue: false },
-  { key: 'kirmizi_elma', label: 'Kırmızı elma', icon: '🍎', isClue: false }
+  { key: 'kirmizi_gomlek', label: 'Kırmızı gömlek', icon: '👕', isClue: true, location: 'Pencere pervazı kenarı', detail: 'Pamuklu kırmızı kumaş parçası pencere kilidine takılıp yırtılmış; üzerinde arşiv tozu var.' },
+  { key: 'yirtik_ayakkabi', label: 'Yırtık ayakkabı', icon: '👟', isClue: true, location: 'Halı kenarı ve çıkış yönü', detail: 'Tabanı yırtık spor ayakkabıdan kopan kauçuk izi doğrudan arka kapıya uzanıyor.' },
+  { key: 'kirik_gozluk', label: 'Kırık gözlük', icon: '👓', isClue: true, location: 'Çalışma masasının önü', detail: 'Sol camı çatlamış ince çerçeveli gözlük; sapında mürekkep lekesi tespit edildi.' },
+  { key: 'camurlu_eldiven', label: 'Çamurlu eldiven', icon: '🧤', isClue: true, location: 'Pencere altı zemin', detail: 'Bahçe toprağı bulaşmış koyu eldiven; şüphelinin bahçeden tırmandığını gösteriyor.' },
+  { key: 'siyah_sapka', label: 'Siyah şapka', icon: '🎩', isClue: true, location: 'Kitaplık üst rafı', detail: 'İç astarında ter izi bulunan koyu siyah şapka, aceleyle kaçarken düşürülmüş.' },
+  { key: 'eski_canta', label: 'Eski çanta', icon: '👜', isClue: true, location: 'Masa yanı zemin', detail: 'Dikişleri aşınmış deri çantanın fermuarında el yazması kâğıt lifleri bulundu.' },
+  { key: 'pasli_anahtar', label: 'Paslı anahtar', icon: '🔑', isClue: true, location: 'Çekmece kilidi yanı', detail: 'Eski müze arşivinin yedek kilidine uyan paslı demir anahtar.' },
+  { key: 'burusuk_mektup', label: 'Buruşuk mektup', icon: '📜', isClue: true, location: 'Çöp sepeti kenarı', detail: 'Üzerinde gece 23:30 buluşma saati yazılı, aceleyle buruşturulmuş not.' },
+  { key: 'yesil_atki', label: 'Yeşil atkı', icon: '🧣', isClue: true, location: 'Koltuk kolçağı', detail: 'Yün dokulu yeşil atkı; serin gece yürüyüşü sırasında bırakılmış.' },
+  { key: 'kirmizi_araba', label: 'Kırmızı araba', icon: '🚗', isClue: true, location: 'Müze arka sokağı', detail: 'Güvenlik kamerasında hızla uzaklaşırken görülen kırmızı renkli araç.' },
+  { key: 'lacivert_maske', label: 'Lacivert maske', icon: '🎭', isClue: true, location: 'Kapı arkası', detail: 'Yüzü gizlemek için kullanılan lacivert kumaş maske.' },
+  { key: 'mavi_semsiye', label: 'Mavi şemsiye', icon: '☂️', isClue: false, location: 'Şemsiyelik standı', detail: 'Gece bekçisinin yağmurlu günlerde kullandığı standart mavi şemsiye.' },
+  { key: 'temiz_fincan', label: 'Temiz fincan', icon: '☕', isClue: false, location: 'Çalışma masası sağ köşesi', detail: 'Üzerinde parmak izi veya olağandışı bir kalıntı bulunmayan porselen fincan.' },
+  { key: 'yeni_saat', label: 'Yeni saat', icon: '⌚', isClue: false, location: 'Duvar rafı', detail: 'Müze envanterine kayıtlı, sorunsuz çalışan masa saati.' },
+  { key: 'sari_kalem', label: 'Sarı kalem', icon: '✏️', isClue: false, location: 'Not defteri yanı', detail: 'Arşiv memurunun günlük envanter tutarken kullandığı sarı kurşun kalem.' },
+  { key: 'kirmizi_elma', label: 'Kırmızı elma', icon: '🍎', isClue: false, location: 'Kitaplık orta rafı', detail: 'Görevlinin akşam molası için bıraktığı sıradan bir elma.' }
 ];
 
 function buildAutoClueNote(label, isClue = true) {
@@ -2439,13 +2439,16 @@ function createSezdirmeStep(type) {
       return {
         ...base,
         title: 'Dedektiflik Vakası: Olay Yeri ve Şüpheliler',
+        caseCode: 'VAKA #TR-101',
+        caseTime: '22:15',
+        clueScale: 1,
         sceneTitle: '🔍 Olay Yeri İnceleme Panosu',
         sceneImage: '',
-        caseBrief: 'Sahadaki dedektif olay yerinde önemli ipuçları tespit etti. Önce görsellere tıklayıp delilleri toplayın, telsiz mesajlarını açarak eksik dil unsurunu keşfedin!',
+        caseBrief: 'Sahadaki dedektif olay yerinde önemli ipuçları tespit etti. Önce görsellere tıklayıp (veya büyüteçle yakınlaştırıp) delilleri toplayın, telsiz mesajlarını açarak eksik dil unsurunu keşfedin!',
         sceneItems: [
-          { id: generateId(), label: 'Kırmızı araba', icon: '🚗', image: buildClueSvgDataUrl('kirmizi_araba'), x: 24, y: 68, isClue: true, clueNote: '"Nasıl araba?" → Kırmızı araba! Renk bildiren sıfat + varlık adı (isim).' },
-          { id: generateId(), label: 'Mavi şapka', icon: '🧢', image: buildClueSvgDataUrl('siyah_sapka'), x: 74, y: 64, isClue: true, clueNote: '"Hangi/nasıl şapka?" → Belirtilen özellik şapkayı diğerlerinden ayırdı.' },
-          { id: generateId(), label: 'Temiz fincan', icon: '☕', image: buildClueSvgDataUrl('temiz_fincan'), x: 52, y: 54, isClue: false, clueNote: 'Bu sıradan kahve fincanının vaka ile ilgisi yok!' }
+          { id: generateId(), label: 'Kırmızı araba', icon: '🚗', image: buildClueSvgDataUrl('kirmizi_araba'), x: 24, y: 68, isClue: true, location: 'Müze arka sokağı', detail: 'Güvenlik kamerasına yakalanan hızlı ve kırmızı renkli kaçış aracı.', clueNote: '"Nasıl araba?" → Kırmızı araba! Renk bildiren sıfat + varlık adı (isim).' },
+          { id: generateId(), label: 'Mavi şapka', icon: '🧢', image: buildClueSvgDataUrl('siyah_sapka'), x: 74, y: 64, isClue: true, location: 'Çıkış kapısı önü', detail: 'Şüpheli araca binerken düşen mavi renkli şapka.', clueNote: '"Hangi/nasıl şapka?" → Belirtilen özellik şapkayı diğerlerinden ayırdı.' },
+          { id: generateId(), label: 'Temiz fincan', icon: '☕', image: buildClueSvgDataUrl('temiz_fincan'), x: 52, y: 54, isClue: false, location: 'Danışma masası', detail: 'Görevlinin akşam çay içtiği sıradan fincan.', clueNote: 'Bu sıradan kahve fincanının vaka ile ilgisi yok!' }
         ],
         dialogues: [
           {
@@ -2511,9 +2514,12 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
         id: generateId(),
         type: 'dedektif',
         title: 'Olay Yeri Kanıt Avı: Olay Yeri İnceleme (Kanıtları Topla)',
+        caseCode: 'VAKA #MÜZE-07',
+        caseTime: '23:40',
+        clueScale: 1,
         sceneTitle: '🔍 Eski Müze Çalışma Odası — Olay Yeri',
         sceneImage: '',
-        caseBrief: 'Gece müze arşivinden değerli bir el yazması kayboldu! Olay yerinde aranan 7 sıfat tamlaması kanıtını ve 5 yanıltıcı nesneyi inceleyin. Önce sahnedeki gizli kanıtları bulun, Adli Tıp Laboratuvarında sıfat + isim yapısını analiz edin ve eşkâle tam uyan şüpheliyi tutuklayın!',
+        caseBrief: 'Gece 23:40\'ta müze arşivinden değerli bir el yazması kayboldu! Olay yerinde aranan 7 sıfat tamlaması kanıtını ve 5 yanıltıcı nesneyi inceleyin. Kanıtları büyüteçle yakınlaştırıp detaylarını okuyun, Adli Tıp Laboratuvarında sıfat + isim yapısını analiz edin ve eşkâle tam uyan şüpheliyi tutuklayın!',
         sceneItems: [
           {
             id: generateId(),
@@ -2523,6 +2529,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 18,
             y: 66,
             isClue: true,
+            location: 'Pencere pervazı kenarı',
+            detail: 'Kırmızı pamuklu gömlekten kopan kumaş parçası; pencere kilidine takılmış ve üzerinde eski kâğıt tozu var.',
             clueNote: 'Nasıl gömlek? → Kırmızı gömlek'
           },
           {
@@ -2533,6 +2541,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 76,
             y: 82,
             isClue: true,
+            location: 'Halının sağ ucu',
+            detail: 'Tabanı yırtılmış koyu renkli ayakkabıdan kalan net izler doğrudan arka koridora doğru uzanıyor.',
             clueNote: 'Nasıl ayakkabı? → Yırtık ayakkabı'
           },
           {
@@ -2543,6 +2553,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 46,
             y: 56,
             isClue: true,
+            location: 'Çalışma masasının önü',
+            detail: 'Sol camı çatlamış ince çerçeveli gözlük; şüpheli karanlıkta masaya çarpınca düşürmüş olmalı.',
             clueNote: 'Nasıl gözlük? → Kırık gözlük'
           },
           {
@@ -2553,6 +2565,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 30,
             y: 81,
             isClue: true,
+            location: 'Pencere altı parke zemin',
+            detail: 'Üzerinde ıslak bahçe çamuru bulunan eldiven; şüphelinin bahçe duvarından tırmandığını doğruluyor.',
             clueNote: 'Nasıl eldiven? → Çamurlu eldiven'
           },
           {
@@ -2563,6 +2577,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 84,
             y: 38,
             isClue: true,
+            location: 'Kitaplık üst köşesi',
+            detail: 'Güvenlik kamerasında da seçilen koyu siyah şapka; aceleyle kaçarken rafa takılıp kalmış.',
             clueNote: 'Nasıl şapka? → Siyah şapka'
           },
           {
@@ -2573,6 +2589,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 63,
             y: 74,
             isClue: true,
+            location: 'Masa sağ ayağı yanı',
+            detail: 'Aşınmış deri çantanın iç gözünde kayıp el yazmasının kırmızı mühür balmumu kalıntıları tespit edildi.',
             clueNote: 'Nasıl çanta? → Eski çanta'
           },
           {
@@ -2583,6 +2601,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 38,
             y: 48,
             isClue: true,
+            location: 'Masa çekmecesi yanı',
+            detail: 'Arşiv vitrininin eski kilidine tam oturan paslı demir anahtar; zorlama olmadan vitrini açmış.',
             clueNote: 'Nasıl anahtar? → Paslı anahtar'
           },
           {
@@ -2593,6 +2613,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 11,
             y: 42,
             isClue: false,
+            location: 'Pencere yanı duvar',
+            detail: 'Gece bekçisinin yağmurlu vardiyalarda kullandığı kayıtlı şemsiye.',
             clueNote: 'Bu mavi şemsiye gece bekçisine ait, olayla ilgisi yok!'
           },
           {
@@ -2603,6 +2625,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 56,
             y: 52,
             isClue: false,
+            location: 'Çalışma masası sağ kenarı',
+            detail: 'Yeni yıkanmış porselen fincan; üzerinde şüpheli bir iz yok.',
             clueNote: 'Bu temiz fincan müze görevlisine ait; başka kanıtlar ara!'
           },
           {
@@ -2613,6 +2637,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 68,
             y: 25,
             isClue: false,
+            location: 'Mantar pano yanı',
+            detail: 'Müze envanterine kayıtlı, sorunsuz çalışan saat.',
             clueNote: 'Masa saati normal yerinde duruyor; aranan kanıtlardan biri değil.'
           },
           {
@@ -2623,6 +2649,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 51,
             y: 44,
             isClue: false,
+            location: 'Masa ortası',
+            detail: 'Arşiv memurunun gündüz kullandığı sarı kurşun kalem.',
             clueNote: 'Masanın üzerindeki sarı kalem görevliye ait, kanıt değil.'
           },
           {
@@ -2633,6 +2661,8 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
             x: 88,
             y: 62,
             isClue: false,
+            location: 'Kitaplık alt rafı',
+            detail: 'Görevlinin akşam yemeğinden kalan sıradan bir elma.',
             clueNote: 'Raftaki elma olayla ilgisiz bir çeldirici nesne.'
           }
         ],
@@ -2665,30 +2695,38 @@ function createDetectiveSezdirmeSteps(preset = 'soyguncu') {
         suspects: [
           {
             name: 'Şüpheli 1: Demir',
+            role: 'Müze Gece Kuryesi',
             avatar: '🧢',
             image: buildSuspectSvgDataUrl({ shirt: '#2563EB', hatColor: '#0F172A', glasses: true, muddyHands: true }),
             traits: 'Mavi gömlekli, sağlam ayakkabılı, siyah şapkalı, çamurlu eldivenli',
+            alibi: 'Saat 23:30\'da bahçedeki paket teslimatını bitirip güvenlik kulübesine döndüm.',
             isCulprit: false
           },
           {
             name: 'Şüpheli 2: Poyraz',
+            role: 'Eski Arşiv Restoratörü',
             avatar: '🕵️',
             image: buildSuspectSvgDataUrl({ shirt: '#DC2626', hatColor: '#0F172A', brokenGlasses: true, muddyHands: true, tornShoe: true, shoeColor: '#334155' }),
             traits: 'Kırmızı gömlekli, yırtık ayakkabılı, kırık gözlüklü, çamurlu eldivenli, siyah şapkalı',
+            alibi: 'Gece müzeye hiç uğramadım, evde kitap okuyordum. Gözlüğüm de sabah kırıldı.',
             isCulprit: true
           },
           {
             name: 'Şüpheli 3: Kaan',
+            role: 'Antika Koleksiyoneri',
             avatar: '👓',
             image: buildSuspectSvgDataUrl({ shirt: '#DC2626', hatColor: '#15803D', brokenGlasses: true, tornShoe: true }),
             traits: 'Kırmızı gömlekli, yırtık ayakkabılı, kırık gözlüklü, yeşil şapkalı, eldivensiz',
+            alibi: 'Akşam müze bahçesinin önünden geçtim ama içeri girecek anahtarım yoktu.',
             isCulprit: false
           },
           {
             name: 'Şüpheli 4: Mert',
+            role: 'Sergi Salonu Görevlisi',
             avatar: '🧥',
             image: buildSuspectSvgDataUrl({ shirt: '#16A34A', hatColor: '#0F172A', muddyHands: true }),
             traits: 'Yeşil gömlekli, gözlüksüz, siyah şapkalı, temiz eldivenli',
+            alibi: 'Arşiv katına hiç çıkmadım, alt kattaki vitrinleri kontrol ediyordum.',
             isCulprit: false
           }
         ],

@@ -7,7 +7,7 @@
   <title>Sezdirme Dersi - DüzgünÖğretmenlik</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261128_2" />
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261201_1" />
   <style>
     body { background: #F0FDFA; min-height: 100vh; display: flex; flex-direction: column; }
     .sz-nav {
@@ -214,24 +214,27 @@
     .sz-scene-canvas {
       position: relative; width: 100%; height: 440px; overflow: hidden;
       background: #1E293B; user-select: none; cursor: crosshair;
+      transition: height .25s ease;
     }
+    .sz-scene-canvas.expanded { height: 590px; }
+    .sz-scene-canvas.magnify-mode { cursor: zoom-in; }
     .sz-scene-bg, .sz-scene-svg-bg {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .sz-scene-item {
-      position: absolute; transform: translate(-50%, -50%);
+      position: absolute; transform: translate(-50%, -50%) scale(var(--clue-scale, 1));
       background: rgba(15,23,42,.08); border: 2px solid transparent;
-      border-radius: 16px; padding: 5px; cursor: zoom-in;
+      border-radius: 16px; padding: 5px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
       z-index: 2;
     }
     .sz-scene-item:hover {
-      transform: translate(-50%, -50%) scale(1.16);
+      transform: translate(-50%, -50%) scale(calc(var(--clue-scale, 1) * 1.14));
       border-color: rgba(250,204,21,.85);
       background: rgba(250,204,21,.18);
       box-shadow: 0 0 20px rgba(250,204,21,.55);
-      z-index: 5;
+      z-index: 6;
     }
     .sz-scene-item img {
       width: 68px; height: 68px; object-fit: contain; display: block;
@@ -242,6 +245,18 @@
       font-size: 2.35rem; line-height: 1; padding: 6px;
       filter: drop-shadow(0 4px 7px rgba(0,0,0,.6));
     }
+    .sz-item-zoom-btn {
+      position: absolute; top: -7px; right: -7px;
+      width: 24px; height: 24px; border-radius: 999px;
+      border: 1.5px solid #FACC15; background: rgba(15,23,42,.92); color: #FEF08A;
+      font-size: .72rem; display: flex; align-items: center; justify-content: center;
+      cursor: zoom-in; opacity: 0; transition: opacity .15s ease, transform .15s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,.45); z-index: 8; padding: 0;
+    }
+    .sz-scene-item:hover .sz-item-zoom-btn,
+    .sz-scene-item.found .sz-item-zoom-btn,
+    .sz-scene-canvas.magnify-mode .sz-item-zoom-btn { opacity: 1; }
+    .sz-item-zoom-btn:hover { transform: scale(1.18); background: #F59E0B; color: #0F172A; }
     .sz-scene-item.found {
       border-color: #22C55E;
       background: rgba(22,163,74,.28);
@@ -254,8 +269,89 @@
       animation: shake .38s;
     }
     @keyframes hintPulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(250,204,21,.85), 0 0 24px #FACC15; transform: translate(-50%, -50%) scale(1.14); }
-      50% { box-shadow: 0 0 0 12px rgba(250,204,21,.25), 0 0 32px #F59E0B; transform: translate(-50%, -50%) scale(1.24); }
+      0%, 100% { box-shadow: 0 0 0 4px rgba(250,204,21,.85), 0 0 24px #FACC15; transform: translate(-50%, -50%) scale(calc(var(--clue-scale, 1) * 1.12)); }
+      50% { box-shadow: 0 0 0 12px rgba(250,204,21,.25), 0 0 32px #F59E0B; transform: translate(-50%, -50%) scale(calc(var(--clue-scale, 1) * 1.22)); }
+    }
+    .sz-scene-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 16px; background: #162032; border-bottom: 1px solid #334155; color: #E2E8F0;
+    }
+    .sz-zoom-group {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #0F172A; border: 1px solid #334155; padding: 3px; border-radius: 10px;
+    }
+    .sz-zoom-btn {
+      border: none; background: transparent; color: #CBD5E1; font-family: var(--font);
+      font-size: .78rem; font-weight: 800; padding: 4px 9px; border-radius: 7px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .sz-zoom-btn:hover { background: #1E293B; color: #fff; }
+    .sz-zoom-btn.active { background: #F59E0B; color: #0F172A; }
+    .sz-dossier-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      border: 1.5px solid #334155; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; color: #F8FAFC;
+    }
+    .sz-dossier-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+      padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #E2E8F0;
+    }
+    .sz-notebook-box {
+      background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .sz-suspect-alibi {
+      background: #F8FAFC; border-left: 3px solid #6366F1; border-radius: 8px;
+      padding: 7px 10px; font-size: .82rem; color: #334155; line-height: 1.45; margin-top: 8px; font-style: italic;
+    }
+    .sz-suspect-match {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .74rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    /* Kanıt Büyütme & Detaylı İnceleme Modalı */
+    .sz-ev-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,.82); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
+    }
+    .sz-ev-modal-backdrop.open { display: flex; }
+    .sz-ev-modal {
+      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      background: #0F172A; color: #F8FAFC; border: 2px solid #F59E0B; border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55); animation: stageIn .22s ease;
+    }
+    .sz-ev-modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 14px 18px; background: #1E293B; border-bottom: 1px solid #334155;
+    }
+    .sz-ev-modal-body {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; padding: 18px;
+    }
+    .sz-ev-stage {
+      background: radial-gradient(circle at center, #1E293B 0%, #020617 100%);
+      border: 1.5px solid #334155; border-radius: 16px; height: 300px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+    }
+    .sz-ev-stage img {
+      max-width: 76%; max-height: 76%; object-fit: contain;
+      transition: transform .18s ease; filter: drop-shadow(0 12px 24px rgba(0,0,0,.65));
+    }
+    .sz-ev-stage .sz-ev-emoji {
+      font-size: 6rem; line-height: 1; transition: transform .18s ease;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.6));
+    }
+    .sz-ev-info {
+      display: flex; flex-direction: column; gap: 10px; justify-content: space-between;
+    }
+    .sz-ev-card {
+      background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 11px 13px;
+    }
+    .sz-ev-modal-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 18px; background: #1E293B; border-top: 1px solid #334155;
+    }
+    @media (max-width: 720px) {
+      .sz-ev-modal-body { grid-template-columns: 1fr; }
+      .sz-ev-stage { height: 220px; }
     }
     .sz-scene-item.hint-pulse {
       border-color: #FACC15;
@@ -358,8 +454,13 @@
   </div>
 </div>
 
+<!-- KANIT BÜYÜTME & DETAYLI İNCELEME MODALI -->
+<div id="evidenceZoomModal" class="sz-ev-modal-backdrop" onclick="if(event.target===this) closeEvidenceZoom()">
+  <div class="sz-ev-modal" id="evidenceZoomContent"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/js/app.js?v=20261128_2"></script>
+<script src="../assets/js/app.js?v=20261201_1"></script>
 <script>
   let activity = null;
   let idx = 0;
@@ -608,12 +709,19 @@
       hintItemIdx: null,
       lastClueMsg: null,
       score: 0,
-      subTab: 'all'
+      subTab: 'all',
+      clueScale: Number(s.clueScale || 1),
+      magnifyMode: false,
+      sceneExpanded: false,
+      showNotebook: false,
+      notes: '',
+      wrongCount: 0
     });
     if (!st.foundClues) st.foundClues = {};
     if (!st.wrongItems) st.wrongItems = {};
     if (!st.analyzedClues) st.analyzedClues = {};
     if (!st.subTab) st.subTab = 'all';
+    if (!st.clueScale) st.clueScale = Number(s.clueScale || 1);
 
     const clueTargets = sceneItems
       .map((item, idx) => ({ item, idx }))
@@ -626,6 +734,33 @@
       ? 3
       : (allCluesFound ? 2 : (foundCount > 0 ? 1 : 0));
     const starsHtml = [1, 2, 3].map(n => `<span style="opacity:${n <= starCount ? '1' : '.28'};">⭐</span>`).join('');
+    const rankLabel = st.caughtIdx !== null
+      ? '🏅 Başdedektif'
+      : (allCluesFound ? '🎖️ Kıdemli Komiser' : (foundCount >= Math.ceil(clueTargets.length / 2) && foundCount > 0 ? '🕵️ Saha Dedektifi' : '🔎 Çaylak Müfettiş'));
+
+    const dossierBarHtml = `
+      <div class="sz-dossier-bar">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span class="sz-dossier-pill" style="border-color:#F59E0B; color:#FDE68A;">📁 ${escHtml(s.caseCode || 'VAKA #TR-01')}</span>
+          ${s.caseTime ? `<span class="sz-dossier-pill">🕒 Olay Saati: ${escHtml(s.caseTime)}</span>` : ''}
+          <span class="sz-dossier-pill">${rankLabel}</span>
+          ${sceneItems.length ? `<span class="sz-dossier-pill">🔬 Analiz: ${analyzedCount}/${clueTargets.length}</span>` : ''}
+          ${st.wrongCount ? `<span class="sz-dossier-pill" style="color:#FCA5A5;">⚠️ Hatalı Hamle: ${st.wrongCount}</span>` : ''}
+        </div>
+        <button type="button" class="btn btn-sm" style="background:${st.showNotebook ? '#F59E0B' : 'rgba(255,255,255,.12)'}; color:${st.showNotebook ? '#0F172A' : '#F8FAFC'}; border:1px solid rgba(255,255,255,.22); font-weight:800;" onclick="dedektifToggleNotebook('${s.id}')">
+          📝 ${st.showNotebook ? 'Not Defterini Gizle' : 'Dedektif Not Defteri'}
+        </button>
+      </div>
+      ${st.showNotebook ? `
+        <div class="sz-notebook-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+            <strong style="color:#92400E; font-size:.9rem;">📝 Dedektif Not Defteri (Sınıf İpuçları &amp; Gözlemler)</strong>
+            <span style="font-size:.76rem; color:#78350F; font-weight:700;">Olay yerinden çıkardığınız ortak özellikleri buraya not alabilirsiniz</span>
+          </div>
+          <textarea class="form-control" rows="2" placeholder="Örn: Bulduğumuz tüm kanıtlar 'Nasıl?' sorusuna cevap veriyor..." oninput="dedektifSaveNotes('${s.id}', this.value)">${escHtml(st.notes || '')}</textarea>
+        </div>
+      ` : ''}
+    `;
 
     const caseTabsHtml = sceneItems.length ? `
       <div class="sz-case-tabs">
@@ -648,6 +783,7 @@
     const showLab = !sceneItems.length || st.subTab === 'all' || st.subTab === 'lab';
     const showSuspects = !sceneItems.length || st.subTab === 'all' || st.subTab === 'suspects';
 
+    const scaleNow = Number(st.clueScale || 1);
     const sceneHtml = (sceneItems.length && showScene) ? `
       <div class="sz-crime-scene">
         <div class="sz-crime-tape"></div>
@@ -664,21 +800,42 @@
             <span style="background:#78350F; color:#FEF3C7; padding:5px 12px; border-radius:999px; font-weight:900; font-size:.86rem;">
               ⭐ ${st.score || 0} Puan
             </span>
-            ${!allCluesFound ? `<button type="button" class="btn btn-sm" style="background:#F59E0B; color:#0F172A; font-weight:900;" onclick="dedektifHintClue('${s.id}')">💡 Büyüteç İpucu</button>` : ''}
+            ${!allCluesFound ? `<button type="button" class="btn btn-sm" style="background:#F59E0B; color:#0F172A; font-weight:900;" onclick="dedektifHintClue('${s.id}')">💡 İpucu Parlat</button>` : ''}
             ${!allCluesFound ? `<button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#64748B;" onclick="dedektifRevealAllClues('${s.id}')">✅ Tümünü Bul</button>` : ''}
             <button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#64748B;" onclick="dedektifResetScene('${s.id}')">↺ Sıfırla</button>
           </div>
         </div>
 
+        <div class="sz-scene-toolbar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:.78rem; font-weight:900; color:#FDE68A;">🔎 Kanıtları Büyüt:</span>
+            <div class="sz-zoom-group" role="group" aria-label="Kanıt boyutu">
+              <button type="button" class="sz-zoom-btn ${scaleNow <= 1.05 ? 'active' : ''}" onclick="dedektifSetClueScale('${s.id}', 1)" title="Normal boyut (1x)">1x Normal</button>
+              <button type="button" class="sz-zoom-btn ${scaleNow > 1.05 && scaleNow <= 1.45 ? 'active' : ''}" onclick="dedektifSetClueScale('${s.id}', 1.35)" title="Büyük kanıtlar (1.35x)">1.35x Büyük</button>
+              <button type="button" class="sz-zoom-btn ${scaleNow > 1.45 ? 'active' : ''}" onclick="dedektifSetClueScale('${s.id}', 1.75)" title="Akıllı tahta için çok büyük kanıtlar (1.75x)">1.75x Çok Büyük</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" style="background:${st.magnifyMode ? '#38BDF8' : '#1E293B'}; color:${st.magnifyMode ? '#0F172A' : '#E2E8F0'}; border:1px solid ${st.magnifyMode ? '#7DD3FC' : '#475569'}; font-weight:800;" onclick="dedektifToggleMagnifyMode('${s.id}')" title="Açıkken herhangi bir nesneye tıkladığınızda önce büyüteçle yakından incelersiniz">
+              🔬 ${st.magnifyMode ? 'Yakından İnceleme: AÇIK' : 'Yakından İncele Modu'}
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#475569;" onclick="dedektifToggleSceneExpand('${s.id}')">
+              ${st.sceneExpanded ? '⤡ Sahneyi Küçült' : '⤢ Sahneyi Büyüt'}
+            </button>
+          </div>
+        </div>
+
         <div class="sz-clue-target-bar">
-          <span style="font-size:.82rem; font-weight:800; color:#94A3B8; margin-right:4px;">📋 Aranan Kanıtlar (Sıfat Tamlamaları):</span>
+          <span style="font-size:.82rem; font-weight:800; color:#94A3B8; margin-right:4px;">📋 Aranan Kanıtlar (Tıklayıp Yakından İncele):</span>
           ${clueTargets.map(entry => {
             const isFound = !!st.foundClues[entry.idx];
-            return `<span class="sz-clue-pill ${isFound ? 'found' : ''}">${isFound ? '✅' : '🔎'} ${escHtml(entry.item.label || 'Kanıt')}</span>`;
+            return isFound
+              ? `<button type="button" class="sz-clue-pill found" style="cursor:zoom-in;" onclick="openEvidenceZoom('${s.id}', ${entry.idx})" title="Kanıtı büyüteçle yakından incele">✅ ${escHtml(entry.item.label || 'Kanıt')} 🔎</button>`
+              : `<span class="sz-clue-pill">🔎 ${escHtml(entry.item.label || 'Kanıt')}</span>`;
           }).join('')}
         </div>
 
-        <div class="sz-scene-canvas">
+        <div class="sz-scene-canvas ${st.sceneExpanded ? 'expanded' : ''} ${st.magnifyMode ? 'magnify-mode' : ''}" style="--clue-scale:${scaleNow};">
           ${s.sceneImage
             ? `<img class="sz-scene-bg" src="${escHtml(s.sceneImage)}" alt="Olay Yeri" />`
             : defaultCrimeSceneRoomSvg()}
@@ -690,25 +847,30 @@
             const posY = Math.min(88, Math.max(12, Number(it.y ?? 50)));
             const cls = isFound ? 'found' : (isHint ? 'hint-pulse' : (isWrong ? 'distractor-wrong' : ''));
             return `
-              <button type="button" class="sz-scene-item ${cls}" style="left:${posX}%; top:${posY}%;" onclick="dedektifInspectItem('${s.id}', ${i})" title="${isFound ? escHtml(it.label || '') : 'Kanıt olup olmadığını incele'}">
+              <div role="button" tabindex="0" class="sz-scene-item ${cls}" style="left:${posX}%; top:${posY}%;" onclick="dedektifHandleSceneItemClick('${s.id}', ${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); dedektifHandleSceneItemClick('${s.id}', ${i});}" title="${st.magnifyMode ? 'Büyüteçle yakından incele' : (isFound ? escHtml(it.label || '') + ' (Yakından görmek için 🔎 butonuna tıklayın)' : 'Kanıt olup olmadığını incele')}">
+                <button type="button" class="sz-item-zoom-btn" onclick="event.stopPropagation(); openEvidenceZoom('${s.id}', ${i});" title="Kanıtı büyüt ve yakından incele">🔎</button>
                 ${it.image
                   ? `<img src="${escHtml(it.image)}" alt="${isFound ? escHtml(it.label || 'Kanıt') : 'Nesne'}" />`
                   : `<span class="sz-scene-emoji">${escHtml(it.icon || '🔍')}</span>`}
                 ${isFound ? `<span class="sz-scene-item-badge">✔ ${escHtml(it.label || '')}</span>` : ''}
-              </button>
+              </div>
             `;
           }).join('')}
         </div>
 
         ${st.lastClueMsg ? `
-          <div class="sz-evidence-toast ${st.lastClueMsg.ok ? 'ok' : 'warn'}">
-            ${st.lastClueMsg.ok ? '🔍 <strong>KANIT ÇANTASINA EKLENDİ:</strong>' : '⚠️ <strong>DİKKAT:</strong>'}
-            <strong>${escHtml(st.lastClueMsg.label || '')}</strong>
-            ${st.lastClueMsg.note ? ` — ${escHtml(st.lastClueMsg.note)}` : ''}
+          <div class="sz-evidence-toast ${st.lastClueMsg.ok ? 'ok' : 'warn'}" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              ${st.lastClueMsg.ok ? '🔍 <strong>KANIT ÇANTASINA EKLENDİ:</strong>' : '⚠️ <strong>DİKKAT:</strong>'}
+              <strong>${escHtml(st.lastClueMsg.label || '')}</strong>
+              ${st.lastClueMsg.location ? `<span style="opacity:.85;"> (📍 ${escHtml(st.lastClueMsg.location)})</span>` : ''}
+              ${st.lastClueMsg.note ? ` — ${escHtml(st.lastClueMsg.note)}` : ''}
+            </div>
+            ${typeof st.lastClueMsg.itemIdx === 'number' ? `<button type="button" class="btn btn-sm" style="background:#0F172A; color:#FDE68A; font-weight:800; flex-shrink:0;" onclick="openEvidenceZoom('${s.id}', ${st.lastClueMsg.itemIdx})">🔎 Kanıtı Büyüt</button>` : ''}
           </div>
         ` : `
           <div class="sz-evidence-toast" style="background:#1E293B; color:#CBD5E1;">
-            👆 Yukarıdaki olay yerinde listedeki <strong>sıfat tamlamalarını</strong> (örn: kırmızı gömlek, yırtık ayakkabı) temsil eden görsellere tıklayıp toplayın!
+            👆 Olay yerindeki nesnelere tıklayarak <strong>kanıtları toplayın</strong>; herhangi bir nesnenin köşesindeki <strong>🔎</strong> simgesine veya <strong>Yakından İncele Modu</strong>'na tıklayarak kanıtları büyütebilirsiniz!
           </div>
         `}
 
@@ -730,7 +892,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
             <h4 style="font-size:1.05rem; font-weight:900; color:#0F766E; margin:0;">🔬 Adli Tıp Dil Laboratuvarı (Kanıt Çözümleme)</h4>
-            <div style="font-size:.84rem; color:#134E4A; font-weight:700;">Toplanan kanıtlara tıklayarak kelimelerin görevini inceleyin.</div>
+            <div style="font-size:.84rem; color:#134E4A; font-weight:700;">Toplanan kanıtları büyüteçle inceleyin ve kelimelerin görevini çözümleyin.</div>
           </div>
           ${foundClueEntries.length > 0 && analyzedCount < foundClueEntries.length
             ? `<button type="button" class="btn btn-primary btn-sm" style="background:#0D9488;" onclick="dedektifAnalyzeAllClues('${s.id}')">🔬 Tüm Kanıtları Analiz Et</button>`
@@ -738,7 +900,7 @@
         </div>
         ${foundClueEntries.length ? `
           <div class="sz-lab-grid">
-            ${foundClueEntries.map(entry => {
+            ${foundClueEntries.map((entry, fIdx) => {
               const it = entry.item;
               const isAnalyzed = !!st.analyzedClues[entry.idx];
               const words = String(it.label || '').trim().split(/\s+/);
@@ -747,16 +909,21 @@
               return `
                 <div class="sz-lab-card ${isAnalyzed ? 'analyzed' : ''}">
                   <div style="display:flex; align-items:center; gap:10px;">
-                    ${it.image
-                      ? `<img src="${escHtml(it.image)}" alt="${escHtml(it.label)}" style="width:52px; height:52px; object-fit:contain; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; padding:3px;" />`
-                      : `<span style="font-size:2rem;">${escHtml(it.icon || '🔍')}</span>`}
-                    <div>
+                    <div onclick="openEvidenceZoom('${s.id}', ${entry.idx})" style="cursor:zoom-in; position:relative; flex-shrink:0;" title="Kanıtı büyütmek için tıklayın">
+                      ${it.image
+                        ? `<img src="${escHtml(it.image)}" alt="${escHtml(it.label)}" style="width:58px; height:58px; object-fit:contain; border-radius:10px; background:#F8FAFC; border:1.5px solid #CBD5E1; padding:3px;" />`
+                        : `<span style="font-size:2.2rem;">${escHtml(it.icon || '🔍')}</span>`}
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-size:.7rem; font-weight:900; color:#0D9488; text-transform:uppercase;">DELİL #0${fIdx + 1}</div>
                       <div style="font-weight:900; color:#0F172A; font-size:1rem;">${escHtml(it.label || 'Kanıt')}</div>
-                      <span style="font-size:.75rem; font-weight:800; color:${isAnalyzed ? '#0F766E' : '#64748B'};">
+                      ${it.location ? `<div style="font-size:.74rem; color:#475569; font-weight:700;">📍 ${escHtml(it.location)}</div>` : ''}
+                      <span style="font-size:.74rem; font-weight:800; color:${isAnalyzed ? '#0F766E' : '#64748B'};">
                         ${isAnalyzed ? '✅ Laboratuvar Analizi Tamam' : '⏳ Analiz Bekliyor'}
                       </span>
                     </div>
                   </div>
+                  ${it.detail ? `<div style="font-size:.82rem; color:#334155; background:#F8FAFC; border-left:3px solid #F59E0B; border-radius:6px; padding:6px 9px; line-height:1.4;">🔎 ${escHtml(it.detail)}</div>` : ''}
                   ${isAnalyzed ? `
                     <div style="background:#fff; border:1px solid #99F6E4; border-radius:10px; padding:10px; font-size:.88rem; line-height:1.5;">
                       <div style="font-weight:900; color:#0F766E; margin-bottom:4px;">❓ Nasıl ${escHtml(nounPart.toLocaleLowerCase('tr-TR'))}? → ${escHtml(it.label)}</div>
@@ -766,11 +933,17 @@
                         <span style="background:#DBEAFE; color:#1E40AF; padding:2px 8px; border-radius:6px; font-weight:800;">Varlık (İsim): ${escHtml(nounPart)}</span>
                       </div>
                     </div>
-                  ` : `
-                    <button type="button" class="btn btn-outline btn-sm" style="width:100%; justify-content:center; border-color:#0D9488; color:#0F766E;" onclick="dedektifAnalyzeClue('${s.id}', ${entry.idx})">
-                      🔬 Laboratuvarda İncele (+15 Puan)
+                  ` : ''}
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" style="flex:1; justify-content:center; border-color:#F59E0B; color:#92400E; background:#FFFBEB;" onclick="openEvidenceZoom('${s.id}', ${entry.idx})">
+                      🔎 Büyüt
                     </button>
-                  `}
+                    ${!isAnalyzed ? `
+                      <button type="button" class="btn btn-primary btn-sm" style="flex:1.4; justify-content:center; background:#0D9488;" onclick="dedektifAnalyzeClue('${s.id}', ${entry.idx})">
+                        🔬 Analiz Et (+15)
+                      </button>
+                    ` : ''}
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -818,9 +991,8 @@
       </div>
     ` : '';
 
-    const foundBagTags = clueTargets
-      .filter(entry => !!st.foundClues[entry.idx])
-      .map(entry => `<span style="background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:3px 10px; border-radius:999px; font-size:.8rem; font-weight:800;">✔ ${escHtml(entry.item.label || '')}</span>`)
+    const foundBagTags = foundClueEntries
+      .map(entry => `<button type="button" style="background:#DCFCE7; color:#166534; border:1px solid #86EFAC; padding:3px 10px; border-radius:999px; font-size:.8rem; font-weight:800; cursor:zoom-in;" onclick="openEvidenceZoom('${s.id}', ${entry.idx})" title="Kanıtı büyütmek için tıklayın">✔ ${escHtml(entry.item.label || '')} 🔎</button>`)
       .join('');
 
     const suspectsHtml = (suspects.length && showSuspects) ? `
@@ -831,7 +1003,7 @@
         </div>
         ${foundBagTags ? `
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; padding:8px 10px; background:#fff; border:1px solid #CBD5E1; border-radius:10px;">
-            <span style="font-size:.8rem; font-weight:900; color:#0F172A;">🧰 Doğrulanan Kanıt Dosyası:</span>
+            <span style="font-size:.8rem; font-weight:900; color:#0F172A;">🧰 Doğrulanan Kanıt Dosyası (Büyütmek için tıklayın):</span>
             ${foundBagTags}
           </div>
         ` : ''}
@@ -841,22 +1013,36 @@
             const isCaught = st.caughtIdx === i;
             const isWrong = st.wrongIdx === i;
             const cls = isCaught ? 'caught' : (isWrong ? 'wrong-guess' : (isElim ? 'eliminated' : ''));
+            const traitsNorm = String(sp.traits || '').toLocaleLowerCase('tr-TR');
+            const matchedClues = foundClueEntries.filter(entry => {
+              const lbl = String(entry.item.label || '').trim().toLocaleLowerCase('tr-TR');
+              if (!lbl) return false;
+              const root = lbl.replace(/(?:ı|i|u|ü|a|e)$/, '');
+              return traitsNorm.includes(lbl) || (root.length >= 4 && traitsNorm.includes(root));
+            }).length;
             return `
               <div class="sz-suspect-card ${cls}">
                 <div>
                   ${sp.image ? `<img class="sz-suspect-img" src="${escHtml(sp.image)}" alt="${escHtml(sp.name || `${i + 1}. Şüpheli`)}" onclick="openLightbox(this.src)" title="Büyütmek için tıklayın" />` : ''}
-                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
                     <span style="font-size:2rem;">${escHtml(sp.avatar || '🕵️')}</span>
                     <div>
                       <div style="font-weight:900; color:#0F172A;">${escHtml(sp.name || `${i + 1}. Şüpheli`)}</div>
+                      ${sp.role ? `<div style="font-size:.76rem; font-weight:800; color:#64748B;">${escHtml(sp.role)}</div>` : ''}
                       ${isCaught ? `<span style="font-size:.75rem; background:#16A34A; color:#fff; padding:2px 8px; border-radius:999px; font-weight:800;">🚔 TUTUKLANDI!</span>` : ''}
                     </div>
                   </div>
-                  <div class="sz-suspect-traits" style="font-size:.95rem; font-weight:700; color:#334155; line-height:1.45;">
+                  ${foundClueEntries.length > 0 ? `
+                    <div class="sz-suspect-match" style="background:${matchedClues >= 3 ? '#FEF3C7' : '#F1F5F9'}; color:${matchedClues >= 3 ? '#92400E' : '#475569'};">
+                      🎯 Eşleşen Kanıt: ${matchedClues} / ${foundClueEntries.length}
+                    </div>
+                  ` : ''}
+                  <div class="sz-suspect-traits" style="font-size:.92rem; font-weight:700; color:#334155; line-height:1.45; margin-top:6px;">
                     ${escHtml(sp.traits || '')}
                   </div>
+                  ${sp.alibi ? `<div class="sz-suspect-alibi">💬 "${escHtml(sp.alibi)}"</div>` : ''}
                 </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
                   <button type="button" class="btn btn-outline btn-sm" style="flex:1; justify-content:center;" onclick="dedektifEliminate('${s.id}', ${i})" ${isCaught ? 'disabled' : ''}>
                     ${isElim ? '↩️ Geri Al' : '❌ Ele'}
                   </button>
@@ -873,7 +1059,7 @@
             <div>
               <div style="font-size:.78rem; font-weight:900; color:#A7F3D0; text-transform:uppercase;">🏆 VAKA DOSYASI KAPANDI · ${starsHtml}</div>
               <div style="font-size:1.15rem; font-weight:900; margin-top:2px;">Tebrikler Başdedektif! Suçlu ${escHtml((suspects[st.caughtIdx] || {}).name || '')} kanıtlarla yakalandı!</div>
-              <div style="font-size:.88rem; opacity:.92; margin-top:2px;">Toplam Dedektif Puanı: <strong>${st.score || 0} Puan</strong> · Bulunan Kanıt: <strong>${foundCount}/${clueTargets.length}</strong></div>
+              <div style="font-size:.88rem; opacity:.92; margin-top:2px;">Toplam Dedektif Puanı: <strong>${st.score || 0} Puan</strong> · Bulunan Kanıt: <strong>${foundCount}/${clueTargets.length}</strong> · Analiz: <strong>${analyzedCount}/${clueTargets.length}</strong></div>
             </div>
             ${idx < (activity.steps || []).length - 1 ? `<button type="button" class="btn" style="background:#fff; color:#065F46; font-weight:900;" onclick="next()">Sonraki Aşamaya Geç →</button>` : ''}
           </div>
@@ -884,6 +1070,7 @@
     const canEdit = typeof AuthStore !== 'undefined' && AuthStore.isLoggedIn();
     return `
       ${renderDetectiveTextCardInline(s, st, 'caseBrief', canEdit)}
+      ${dossierBarHtml}
       ${caseTabsHtml}
       ${sceneHtml}
       ${labSectionHtml}
@@ -892,12 +1079,196 @@
       ${renderDetectiveTextCardInline(s, st, 'question', canEdit)}
     `;
   }
+  let evidenceZoomState = { stepId: null, itemIdx: null, zoom: 1.35 };
+
   function dedektifSetSubTab(id, tab) {
     const st = state[id];
     if (!st) return;
     st.subTab = tab;
     SoundEffects.click();
     render();
+  }
+  function dedektifSetClueScale(id, scale) {
+    const st = state[id];
+    if (!st) return;
+    st.clueScale = Number(scale) || 1;
+    SoundEffects.click();
+    render();
+  }
+  function dedektifToggleMagnifyMode(id) {
+    const st = state[id];
+    if (!st) return;
+    st.magnifyMode = !st.magnifyMode;
+    SoundEffects.flip();
+    showToast(st.magnifyMode ? 'Yakından İncele Modu açıldı: nesnelere tıklayarak büyüteçle inceleyebilirsiniz.' : 'Yakından İncele Modu kapatıldı.', 'info');
+    render();
+  }
+  function dedektifToggleSceneExpand(id) {
+    const st = state[id];
+    if (!st) return;
+    st.sceneExpanded = !st.sceneExpanded;
+    SoundEffects.click();
+    render();
+  }
+  function dedektifToggleNotebook(id) {
+    const st = state[id];
+    if (!st) return;
+    st.showNotebook = !st.showNotebook;
+    SoundEffects.click();
+    render();
+  }
+  function dedektifSaveNotes(id, val) {
+    const st = state[id];
+    if (st) st.notes = val;
+  }
+  function dedektifHandleSceneItemClick(id, itemIdx) {
+    const st = state[id];
+    if (!st) return;
+    if (st.magnifyMode) {
+      openEvidenceZoom(id, itemIdx);
+      return;
+    }
+    dedektifInspectItem(id, itemIdx);
+  }
+  function openEvidenceZoom(stepId, itemIdx, keepZoom = false) {
+    const s = activity?.steps?.[idx];
+    const st = state[stepId];
+    const items = s?.sceneItems || [];
+    const it = items[itemIdx];
+    if (!s || !st || !it) return;
+    evidenceZoomState = {
+      stepId,
+      itemIdx,
+      zoom: keepZoom ? (evidenceZoomState.zoom || 1.35) : 1.35
+    };
+    SoundEffects.flip();
+    renderEvidenceZoomModal();
+    document.getElementById('evidenceZoomModal')?.classList.add('open');
+  }
+  function closeEvidenceZoom() {
+    document.getElementById('evidenceZoomModal')?.classList.remove('open');
+  }
+  function adjustEvidenceZoom(val, isDelta = false) {
+    const next = isDelta ? (evidenceZoomState.zoom + val) : val;
+    evidenceZoomState.zoom = Math.max(0.8, Math.min(2.6, Math.round(next * 100) / 100));
+    renderEvidenceZoomModal();
+  }
+  function stepEvidenceZoom(dir) {
+    const s = activity?.steps?.[idx];
+    const items = s?.sceneItems || [];
+    if (!items.length) return;
+    const nextIdx = (evidenceZoomState.itemIdx + dir + items.length) % items.length;
+    openEvidenceZoom(evidenceZoomState.stepId, nextIdx, true);
+  }
+  function collectFromEvidenceZoom() {
+    const { stepId, itemIdx } = evidenceZoomState;
+    if (stepId == null || itemIdx == null) return;
+    dedektifInspectItem(stepId, itemIdx);
+    renderEvidenceZoomModal();
+  }
+  function analyzeFromEvidenceZoom() {
+    const { stepId, itemIdx } = evidenceZoomState;
+    if (stepId == null || itemIdx == null) return;
+    dedektifAnalyzeClue(stepId, itemIdx);
+    renderEvidenceZoomModal();
+  }
+  function renderEvidenceZoomModal() {
+    const box = document.getElementById('evidenceZoomContent');
+    const s = activity?.steps?.[idx];
+    const st = state[evidenceZoomState.stepId];
+    const items = s?.sceneItems || [];
+    const itemIdx = evidenceZoomState.itemIdx;
+    const it = items[itemIdx];
+    if (!box || !s || !st || !it) return;
+
+    const isFound = !!st.foundClues?.[itemIdx];
+    const isWrong = !!st.wrongItems?.[itemIdx];
+    const isAnalyzed = !!st.analyzedClues?.[itemIdx];
+    const zoomPct = Math.round((evidenceZoomState.zoom || 1) * 100);
+    const words = String(it.label || '').trim().split(/\s+/);
+    const nounPart = words.length >= 2 ? words[words.length - 1] : (it.label || 'İsim');
+    const adjPart = words.length >= 2 ? words.slice(0, words.length - 1).join(' ') : 'Özellik';
+    const statusBadge = isFound
+      ? '<span style="background:#14532D; color:#DCFCE7; border:1px solid #22C55E; padding:3px 10px; border-radius:999px; font-size:.76rem; font-weight:900;">✅ Kanıt Çantasında</span>'
+      : (isWrong
+        ? '<span style="background:#7F1D1D; color:#FEE2E2; border:1px solid #EF4444; padding:3px 10px; border-radius:999px; font-size:.76rem; font-weight:900;">⚠️ Çeldirici Nesne</span>'
+        : '<span style="background:#78350F; color:#FEF3C7; border:1px solid #F59E0B; padding:3px 10px; border-radius:999px; font-size:.76rem; font-weight:900;">🔎 Yakından İnceleniyor</span>');
+    const autoNote = typeof buildAutoClueNote === 'function' ? buildAutoClueNote(it.label, it.isClue !== false) : '';
+
+    box.innerHTML = `
+      <div class="sz-ev-modal-head">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="background:#F59E0B; color:#0F172A; font-weight:900; font-size:.76rem; padding:3px 9px; border-radius:8px;">NESNE #${String(itemIdx + 1).padStart(2, '0')}</span>
+          <strong style="font-size:1.1rem;">${isFound || isWrong ? escHtml(it.label || 'Kanıt') : 'Olay Yeri Nesnesi (Yakın Çekim)'}</strong>
+          ${statusBadge}
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#475569;" onclick="closeEvidenceZoom()">✕ Kapat</button>
+      </div>
+      <div class="sz-ev-modal-body">
+        <div>
+          <div class="sz-ev-stage" onwheel="event.preventDefault(); adjustEvidenceZoom(event.deltaY < 0 ? 0.2 : -0.2, true);" title="Yakınlaştırmak için fare tekerleğini veya alttaki butonları kullanın">
+            ${it.image
+              ? `<img src="${escHtml(it.image)}" alt="${escHtml(it.label || 'Kanıt')}" style="transform:scale(${evidenceZoomState.zoom});" />`
+              : `<span class="sz-ev-emoji" style="transform:scale(${evidenceZoomState.zoom});">${escHtml(it.icon || '🔍')}</span>`}
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <div class="sz-zoom-group">
+              <button type="button" class="sz-zoom-btn" onclick="adjustEvidenceZoom(-0.25, true)" title="Uzaklaştır">➖</button>
+              <button type="button" class="sz-zoom-btn ${zoomPct === 100 ? 'active' : ''}" onclick="adjustEvidenceZoom(1)">%100</button>
+              <button type="button" class="sz-zoom-btn ${zoomPct === 150 ? 'active' : ''}" onclick="adjustEvidenceZoom(1.5)">%150</button>
+              <button type="button" class="sz-zoom-btn ${zoomPct === 200 ? 'active' : ''}" onclick="adjustEvidenceZoom(2)">%200</button>
+              <button type="button" class="sz-zoom-btn ${zoomPct === 250 ? 'active' : ''}" onclick="adjustEvidenceZoom(2.5)">%250</button>
+              <button type="button" class="sz-zoom-btn" onclick="adjustEvidenceZoom(0.25, true)" title="Yakınlaştır">➕</button>
+            </div>
+            <span style="font-size:.78rem; font-weight:800; color:#94A3B8;">Büyütme: %${zoomPct}</span>
+          </div>
+        </div>
+        <div class="sz-ev-info">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="sz-ev-card">
+              <div style="font-size:.74rem; font-weight:900; color:#FBBF24; text-transform:uppercase; margin-bottom:4px;">📍 Bulunduğu Konum</div>
+              <div style="font-size:.94rem; font-weight:700; color:#F8FAFC;">${escHtml(it.location || 'Olay yeri çalışma alanı')}</div>
+            </div>
+            <div class="sz-ev-card">
+              <div style="font-size:.74rem; font-weight:900; color:#38BDF8; text-transform:uppercase; margin-bottom:4px;">🔬 Adli Gözlem Raporu</div>
+              <div style="font-size:.9rem; color:#CBD5E1; line-height:1.5;">${escHtml(it.detail || 'Nesnenin yüzeyi, rengi ve durumu dikkatle incelendi. Olay yeri kanıt listesiyle karşılaştırın.')}</div>
+            </div>
+            ${isFound ? `
+              <div class="sz-ev-card" style="border-color:#0D9488; background:#0F2928;">
+                <div style="font-size:.74rem; font-weight:900; color:#5EEAD4; text-transform:uppercase; margin-bottom:6px;">📚 Dil Bilgisi Analizi</div>
+                <div style="font-size:.88rem; color:#E2E8F0; margin-bottom:6px;">${escHtml(it.clueNote || autoNote)}</div>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:.82rem;">
+                  <span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:6px; font-weight:800;">Sıfat: ${escHtml(adjPart)}</span>
+                  <span>+</span>
+                  <span style="background:#DBEAFE; color:#1E40AF; padding:2px 8px; border-radius:6px; font-weight:800;">İsim: ${escHtml(nounPart)}</span>
+                </div>
+              </div>
+            ` : (isWrong ? `
+              <div class="sz-ev-card" style="border-color:#EF4444; background:#2A1215;">
+                <div style="font-size:.86rem; color:#FECACA; font-weight:700;">⚠️ ${escHtml(it.clueNote || 'Bu nesne aranan kanıtlardan biri değil.')}</div>
+              </div>
+            ` : `
+              <div class="sz-ev-card" style="border-style:dashed; border-color:#F59E0B;">
+                <div style="font-size:.86rem; color:#FDE68A; line-height:1.45;">Bu nesnenin aranan kanıtlardan biri olduğunu düşünüyorsanız aşağıdan <strong>Kanıt Çantasına Ekle</strong> butonuna tıklayın.</div>
+              </div>
+            `)}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            ${!isFound && !isWrong ? `
+              <button type="button" class="btn btn-primary" style="flex:1; justify-content:center; background:#16A34A;" onclick="collectFromEvidenceZoom()">🧰 Kanıt Çantasına Ekle</button>
+            ` : ''}
+            ${isFound && !isAnalyzed ? `
+              <button type="button" class="btn btn-primary" style="flex:1; justify-content:center; background:#0D9488;" onclick="analyzeFromEvidenceZoom()">🔬 Laboratuvarda Analiz Et (+15)</button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="sz-ev-modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#475569;" onclick="stepEvidenceZoom(-1)">◀ Önceki Nesne</button>
+        <span style="font-size:.82rem; color:#94A3B8; font-weight:800;">${itemIdx + 1} / ${items.length} · ESC ile kapatabilirsiniz</span>
+        <button type="button" class="btn btn-outline btn-sm" style="color:#E2E8F0; border-color:#475569;" onclick="stepEvidenceZoom(1)">Sonraki Nesne ▶</button>
+      </div>
+    `;
   }
   function dedektifAnalyzeClue(id, itemIdx) {
     const st = state[id];
@@ -942,7 +1313,7 @@
         st.score = (st.score || 0) + 20;
       }
       const autoNote = typeof buildAutoClueNote === 'function' ? buildAutoClueNote(item.label, true) : '';
-      st.lastClueMsg = { ok: true, label: item.label || 'Kanıt', note: item.clueNote || autoNote };
+      st.lastClueMsg = { ok: true, itemIdx, label: item.label || 'Kanıt', location: item.location || '', note: item.clueNote || autoNote };
       const targets = (s.sceneItems || [])
         .map((it, i) => ({ it, i }))
         .filter(e => e.it && e.it.isClue !== false);
@@ -959,10 +1330,13 @@
       }
     } else {
       st.wrongItems[itemIdx] = true;
+      st.wrongCount = (st.wrongCount || 0) + 1;
       st.score = Math.max(0, (st.score || 0) - 5);
       st.lastClueMsg = {
         ok: false,
+        itemIdx,
         label: item.label || 'Nesne',
+        location: item.location || '',
         note: item.clueNote || 'Bu nesne aranan kanıtlardan biri değil, aramaya devam!'
       };
       SoundEffects.wrong();
@@ -1009,6 +1383,7 @@
     st.hintItemIdx = null;
     st.lastClueMsg = null;
     st.score = 0;
+    st.wrongCount = 0;
     SoundEffects.click();
     render();
   }
@@ -1439,6 +1814,10 @@
   document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('evidenceZoomModal')?.classList.contains('open')) {
+      closeEvidenceZoom();
+      return;
+    }
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
     if (document.getElementById('lessonScreen').style.display === 'none') return;
     if (e.key === 'ArrowRight') go(1);
